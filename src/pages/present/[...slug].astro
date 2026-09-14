@@ -516,7 +516,12 @@ const formattedDate = post.data.date.toLocaleDateString("en-US", {
             },
           });
 
-          await mermaid.run({ nodes: [...diagrams] });
+          try {
+            // suppressErrors keeps one bad diagram from rejecting the whole batch
+            await mermaid.run({ nodes: [...diagrams], suppressErrors: true });
+          } catch (err) {
+            console.error('Mermaid render failed:', err);
+          }
           diagrams.forEach(function (el) { el.classList.remove('mermaid-loading'); });
         }
 

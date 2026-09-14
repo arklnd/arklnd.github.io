@@ -662,7 +662,12 @@ const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
                 commitLabelBackground: "#edf0f3",
               },
         });
-        await mermaid.run({ nodes: diagrams });
+        try {
+          // suppressErrors keeps one bad diagram from rejecting the whole batch
+          await mermaid.run({ nodes: diagrams, suppressErrors: true });
+        } catch (err) {
+          console.error("Mermaid render failed:", err);
+        }
 
         // Make rendered SVGs accessible
         diagrams.forEach((el) => {
@@ -673,7 +678,7 @@ const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
           }
         });
 
-        // Remove loading state
+        // Remove loading state regardless of per-diagram render errors
         diagrams.forEach((el) => el.classList.remove("mermaid-loading"));
 
         // Enable zoom/pan on each rendered diagram
