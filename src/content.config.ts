@@ -1,8 +1,29 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
+/**
+ * Post files may carry a leading ordering index (e.g. `1__foo.md`, `102__bar.mdx`).
+ * The index is stripped from the entry id so it never shows up in URLs, links, or feeds.
+ */
+const INDEX_PREFIX = /^\d+__/;
+
+const postId = ({ entry, data }: { entry: string; data: Record<string, unknown> }) => {
+  if (typeof data.slug === "string" && data.slug) return data.slug;
+  return entry
+    .replace(/\.[^./\\]+$/, "")
+    .split(/[\\/]/)
+    .map((segment) =>
+      segment
+        .replace(INDEX_PREFIX, "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
+        .replace(/ /g, "-"),
+    )
+    .join("/");
+};
+
 const posts = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts", generateId: postId }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
