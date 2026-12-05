@@ -45,6 +45,73 @@ export interface Album {
 }
 
 const photos: GalleryPhoto[] = [
+  //==== Biharinath, 2026-11-29 ====
+  {
+    slug: "img-20261129-165803350",
+    filename: "IMG_20261129_165803350.jpg",
+    caption: "Biharinath Hill",
+    alt: "Forested slopes of Biharinath Hill rising above scrubland and trees under a hazy evening sky",
+    date: "2026-11-29",
+    place: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    tags: ["Biharinath", "hill", "forest", "Bankura", "Saltora", "West Bengal", "landscape", "dusk", "nature"],
+    camera: "Moto G64",
+    coords: { lat: 23.584272, lng: 86.945435 },
+  },
+  {
+    slug: "img-20261129-165818286",
+    filename: "IMG_20261129_165818286.jpg",
+    caption: "Biharinath Hill at dusk",
+    alt: "Forested ridge of Biharinath Hill sloping down towards a pink and orange dusk sky",
+    date: "2026-11-29",
+    place: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    tags: ["Biharinath", "hill", "forest", "Bankura", "Saltora", "West Bengal", "landscape", "dusk", "sunset", "nature"],
+    camera: "Moto G64",
+    coords: { lat: 23.584272, lng: 86.945435 },
+  },
+  {
+    slug: "img-20261129-165825230",
+    filename: "IMG_20261129_165825230.jpg",
+    caption: "Biharinath Hill",
+    alt: "Dense green slopes of Biharinath Hill behind a grassy field with a stone marker post, under a pale evening sky",
+    date: "2026-11-29",
+    place: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    tags: ["Biharinath", "hill", "forest", "Bankura", "Saltora", "West Bengal", "landscape", "dusk", "nature"],
+    camera: "Moto G64",
+    coords: { lat: 23.584272, lng: 86.945435 },
+  },
+  {
+    slug: "img-20261129-165908230-hdr",
+    filename: "IMG_20261129_165908230_HDR.jpg",
+    caption: "Scram 440 at Biharinath",
+    alt: "A Royal Enfield Scram 440 parked on a dirt road with Biharinath Hill and a sunset sky behind it",
+    date: "2026-11-29",
+    place: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    tags: ["Biharinath", "Royal Enfield", "Scram 440", "motorcycle", "hill", "sunset", "Bankura", "West Bengal", "HDR", "travel"],
+    camera: "Moto G64",
+    coords: { lat: 23.584272, lng: 86.945435 },
+  },
+  {
+    slug: "img-20261129-165912521-hdr",
+    filename: "IMG_20261129_165912521_HDR.jpeg",
+    caption: "Scram 440",
+    alt: "Close-up of a Royal Enfield Scram 440 with Biharinath Hill glowing in the evening light behind it",
+    date: "2026-11-29",
+    place: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    tags: ["Biharinath", "Royal Enfield", "Scram 440", "motorcycle", "hill", "sunset", "Bankura", "West Bengal", "HDR", "travel"],
+    camera: "Moto G64",
+    coords: { lat: 23.584272, lng: 86.945435 },
+  },
+  {
+    slug: "img-20261129-165919244",
+    filename: "IMG_20261129_165919244.jpeg",
+    caption: "Scram 440",
+    alt: "Low-angle detail of the Royal Enfield Scram 440 fuel tank, handguard and headlight against the forested slope of Biharinath Hill",
+    date: "2026-11-29",
+    place: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    tags: ["Biharinath", "Royal Enfield", "Scram 440", "motorcycle", "hill", "forest", "Bankura", "West Bengal", "travel"],
+    camera: "Moto G64",
+    coords: { lat: 23.584272, lng: 86.945435 },
+  },
     // ── Palla, Chhatna, 2026-06-23 ──
   {
     slug: "pxl-20260623-175805931",
@@ -456,6 +523,23 @@ const photos: GalleryPhoto[] = [
 ];
 
 export const albums: Album[] = [
+  {
+    slug: "biharinath",
+    title: "Biharinath",
+    description: "Dusk at the foot of Biharinath, Bankura's tallest hill — forested slopes, a fading sky, and the Scram 440 parked by the road.",
+    coverSlug: "img-20261129-165908230-hdr",
+    tags: ["Biharinath", "hill", "forest", "Bankura", "Saltora", "West Bengal", "dusk", "sunset", "Royal Enfield", "Scram 440", "motorcycle", "nature"],
+    location: "Biharinath Hill, Saltora, Bankura, West Bengal",
+    date: "2026-11-29",
+    photoSlugs: [
+      "img-20261129-165803350",
+      "img-20261129-165818286",
+      "img-20261129-165825230",
+      "img-20261129-165908230-hdr",
+      "img-20261129-165912521-hdr",
+      "img-20261129-165919244",
+    ],
+  },
   {
     slug: "paharpur",
     title: "Paharpur",
