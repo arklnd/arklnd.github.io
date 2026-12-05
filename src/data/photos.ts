@@ -527,7 +527,7 @@ export const albums: Album[] = [
     slug: "biharinath",
     title: "Biharinath",
     description: "Dusk at the foot of Biharinath, Bankura's tallest hill — forested slopes, a fading sky, and the Scram 440 parked by the road.",
-    coverSlug: "img-20261129-165908230-hdr",
+    coverSlug: "img-20261129-165919244",
     tags: ["Biharinath", "hill", "forest", "Bankura", "Saltora", "West Bengal", "dusk", "sunset", "Royal Enfield", "Scram 440", "motorcycle", "nature"],
     location: "Biharinath Hill, Saltora, Bankura, West Bengal",
     date: "2026-11-29",
