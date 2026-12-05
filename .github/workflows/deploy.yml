@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout your repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Delete gallery cache (force mode)
         if: inputs.force_gallery == true
@@ -37,7 +37,7 @@ jobs:
 
       - name: Restore processed gallery cache
         id: gallery-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             public/images/gallery/thumbs
@@ -60,13 +60,13 @@ jobs:
           echo "Removed source images from deploy output"
 
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules
           key: node-modules-${{ hashFiles('bun.lock') }}
 
       - name: Install, build, and upload your site
-        uses: withastro/action@v3
+        uses: withastro/action@v6
         with:
           # path: . # The root location of your Astro project inside the repository. (optional)
           node-version: 22 # The specific version of Node.js to use. (optional)
@@ -84,14 +84,14 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   notify-indexing:
     needs: deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
