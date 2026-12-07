@@ -3,7 +3,6 @@ title: "Embedding an Instagram post in a blog post"
 description: "A demo of the official Instagram embed code rendered inside a plain Markdown post."
 date: 2026-12-07
 tags: ["demo", "instagram"]
-draft: true
 ---
 
 This is a demo of an Instagram post embedded in a plain `.md` post, using the official embed code from Instagram's **Embed** option.
