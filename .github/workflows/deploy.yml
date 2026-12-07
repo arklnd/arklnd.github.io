@@ -32,18 +32,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          KEY="gallery-${{ hashFiles('public/images/gallery/*.jpg', 'public/images/gallery/*.jpeg', 'public/images/gallery/*.png', 'public/images/gallery/*.webp') }}"
-          gh cache delete "$KEY" -R ${{ github.repository }} || echo "No existing cache to delete"
+          gh cache list -R ${{ github.repository }} --key gallery- --json id --jq '.[].id' \
+            | xargs -r -n1 gh cache delete -R ${{ github.repository }} || echo "No existing cache to delete"
 
+      # Key includes the script hash (output format changes invalidate everything) and
+      # the image hash. On a miss, restore-keys restores the latest cache for the same
+      # script so only new images are processed (the script skips existing outputs).
       - name: Restore processed gallery cache
         id: gallery-cache
+        if: inputs.force_gallery != true
         uses: actions/cache@v6
         with:
           path: |
             public/images/gallery/thumbs
             public/images/gallery/display
             public/images/gallery/og
-          key: gallery-${{ hashFiles('public/images/gallery/*.jpg', 'public/images/gallery/*.jpeg', 'public/images/gallery/*.png', 'public/images/gallery/*.webp') }}
+          key: gallery-${{ hashFiles('scripts/process-gallery.sh', 'public/pwa-512x512.png') }}-${{ hashFiles('public/images/gallery/*.jpg', 'public/images/gallery/*.jpeg', 'public/images/gallery/*.png', 'public/images/gallery/*.webp') }}
+          restore-keys: |
+            gallery-${{ hashFiles('scripts/process-gallery.sh', 'public/pwa-512x512.png') }}-
 
       - name: Install ImageMagick
         if: steps.gallery-cache.outputs.cache-hit != 'true'

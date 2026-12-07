@@ -32,6 +32,13 @@ fi
 
 NEEDS_CONVERT=false
 
+# Prune outputs for source images that were removed (restored caches may hold stale files)
+for out in "$THUMB_DIR"/*.webp "$DISPLAY_DIR"/*.webp "$OG_DIR"/*.jpg; do
+  [ -e "$out" ] || continue
+  base=$(basename "$out"); base="${base%.*}"
+  [ -f "$GALLERY_DIR/$base" ] || { echo "Pruning stale: $out"; rm -f "$out"; }
+done
+
 for img in "${files[@]}"; do
   filename=$(basename "$img")
 
