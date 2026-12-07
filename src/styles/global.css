@@ -342,21 +342,35 @@ img {
 
 /*==== Instagram embeds: wrap the pasted embed code in <div class="instagram-embed"> ====*/
 .instagram-embed {
-  display: flex;
-  justify-content: center;
-  margin: 1.75em 0;
+  position: relative;
+  width: 100%;
+  min-width: 326px;
+  max-width: 540px;
+  margin: 1.75em auto;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
 }
 
 /*==== The pasted embed code carries inline styles, so !important is needed to override them ====*/
 .instagram-embed .instagram-media {
-  background: var(--color-surface) !important;
-  border: 1px solid var(--color-border) !important;
-  border-radius: 8px !important;
-  box-shadow: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.instagram-embed iframe.instagram-media {
+  display: block !important;
+  background: #fff !important;
 }
 
 /*==== Placeholder shown before embed.js runs, or when it is blocked or offline ====*/
+.instagram-embed blockquote.instagram-media,
 .instagram-embed blockquote.instagram-media a {
   background: transparent !important;
 }
@@ -387,7 +401,36 @@ img {
   fill: var(--color-text);
 }
 
-/*==== The rendered card is a cross-origin iframe, so only its frame can follow the theme ====*/
+/*==== Dark mode: the card is a cross-origin iframe, so invert all of it, then invert the avatar and photo back ====*/
+/*==== The 1px black outline matches the inverted white card and hides the edge row left by the 1px inset ====*/
 [data-theme="dark"] .instagram-embed iframe.instagram-media {
-  filter: brightness(0.9);
+  filter: invert(1) hue-rotate(180deg);
+}
+
+[data-theme="dark"] .instagram-embed:has(iframe.instagram-media)::before,
+[data-theme="dark"] .instagram-embed:has(iframe.instagram-media)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  outline: 1px solid #000;
+  -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+  backdrop-filter: invert(1) hue-rotate(180deg);
+}
+
+/*==== Avatar in the card header, inset by 1px so a small misalignment never shows a bright ring ====*/
+[data-theme="dark"] .instagram-embed:has(iframe.instagram-media)::before {
+  top: 13px;
+  left: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+/*==== Photo, inset by 1px. Set --ig-header (header height) and --ig-ratio (photo height / width, e.g. 1.25) on the wrapper if a post differs ====*/
+[data-theme="dark"] .instagram-embed:has(iframe.instagram-media)::after {
+  top: calc(var(--ig-header, 54px) + 1px);
+  left: 1px;
+  right: 1px;
+  aspect-ratio: 1 / var(--ig-ratio, 1);
 }
