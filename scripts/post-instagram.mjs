@@ -5,7 +5,7 @@
 //        DRY_RUN=1 to print captions/URLs without calling Zernio.
 //
 // Run after the site is deployed: each photo's watermarked image is already public at
-// /images/gallery/display/<filename>.webp, and Zernio converts it to JPEG for Instagram.
+// /images/gallery/display/<filename>.jpg, a watermarked JPEG (Instagram does not take WebP).
 
 import Zernio, { ZernioV2Error, ZernioV2JobError } from '@zernio/node';
 import photos from '../src/data/photos.ts';
@@ -82,7 +82,7 @@ for (const filename of filenames) {
     continue;
   }
 
-  const imageUrl = `${SITE_URL}/images/gallery/display/${encodeURIComponent(filename)}.webp`;
+  const imageUrl = `${SITE_URL}/images/gallery/display/${encodeURIComponent(filename)}.jpg`;
   const caption = buildCaption(photo);
 
   if (DRY_RUN) {

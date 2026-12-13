@@ -33,7 +33,7 @@ fi
 NEEDS_CONVERT=false
 
 # Prune outputs for source images that were removed (restored caches may hold stale files)
-for out in "$THUMB_DIR"/*.webp "$DISPLAY_DIR"/*.webp "$OG_DIR"/*.jpg; do
+for out in "$THUMB_DIR"/*.webp "$DISPLAY_DIR"/*.webp "$DISPLAY_DIR"/*.jpg "$OG_DIR"/*.jpg; do
   [ -e "$out" ] || continue
   base=$(basename "$out"); base="${base%.*}"
   [ -f "$GALLERY_DIR/$base" ] || { echo "Pruning stale: $out"; rm -f "$out"; }
@@ -43,7 +43,7 @@ for img in "${files[@]}"; do
   filename=$(basename "$img")
 
   # Skip if all 3 outputs already exist
-  if [ -f "$THUMB_DIR/${filename}.webp" ] && [ -f "$DISPLAY_DIR/${filename}.webp" ] && [ -f "$OG_DIR/${filename}.jpg" ]; then
+  if [ -f "$THUMB_DIR/${filename}.webp" ] && [ -f "$DISPLAY_DIR/${filename}.webp" ] && [ -f "$DISPLAY_DIR/${filename}.jpg" ] && [ -f "$OG_DIR/${filename}.jpg" ]; then
     echo "Skipping (cached): $filename"
     continue
   fi
@@ -95,6 +95,21 @@ for img in "${files[@]}"; do
     -gravity southeast -geometry +20+16 -composite \
     "$DISPLAY_DIR/${filename}.webp"
 
+  # 2b. JPEG copy of the display image (WebP is not accepted by Instagram via Zernio).
+  # Capped at 2048px — more than Instagram uses and keeps it well under its 8 MB limit.
+  $MAGICK "$img" \
+    -auto-orient \
+    -resize 2048x2048\> \
+    \( \
+      \( "$LOGO" -resize x24 -alpha set -channel A -evaluate Multiply 0.6 +channel \) \
+      \( -background none -fill "rgba(255,255,255,0.35)" -font "DejaVu-Sans" -pointsize 20 label:"$WATERMARK_TEXT" \) \
+      -gravity center +append \
+    \) \
+    -gravity southeast -geometry +15+12 -composite \
+    -strip \
+    -quality 88 \
+    "$DISPLAY_DIR/${filename}.jpg"
+
   # 3. OG image for social previews (1200x630, jpg for max compatibility)
   $MAGICK "$img" \
     -auto-orient \
@@ -110,7 +125,7 @@ for img in "${files[@]}"; do
     -quality 85 \
     "$OG_DIR/${filename}.jpg"
 
-  echo "  ✓ thumb, display, og"
+  echo "  ✓ thumb, display (webp + jpg), og"
 done
 
 echo "Gallery processing complete. ${#files[@]} images found."
