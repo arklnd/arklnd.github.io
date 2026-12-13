@@ -112,6 +112,16 @@ const photos: GalleryPhoto[] = [
     camera: "Moto G64",
     coords: { lat: 23.584272, lng: 86.945435 },
   },
+  // ── Village scene, 2026-08-19 ──
+  {
+    slug: "men-with-roosters-20260819",
+    filename: "men-with-roosters-20260819.jpg",
+    caption: "Men with roosters",
+    alt: "Two men bending to hold roosters on a grassy field while a crowd of onlookers stands watching in front of a line of trees at dusk",
+    date: "2026-08-19",
+    tags: ["roosters", "village", "rural", "crowd", "people", "West Bengal", "dusk", "documentary"],
+    camera: "Moto G64",
+  },
     // ── Palla, Chhatna, 2026-06-23 ──
   {
     slug: "pxl-20260623-175805931",
