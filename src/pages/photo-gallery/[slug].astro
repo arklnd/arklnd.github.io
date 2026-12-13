@@ -525,6 +525,7 @@ const albumMap: Record<string, string> = Object.fromEntries(
 </style>
 
 <script define:vars={{ prevUrl: prevPhoto ? `${import.meta.env.BASE_URL}photo-gallery/${prevPhoto.slug}` : null, nextUrl: nextPhoto ? `${import.meta.env.BASE_URL}photo-gallery/${nextPhoto.slug}` : null, albumMap, baseUrl: import.meta.env.BASE_URL }}>
+(() => {
   const frame = document.getElementById("viewer-canvas");
   const img = frame ? frame.querySelector("img") : null;
   if (!frame || !img) return;
@@ -853,4 +854,5 @@ const albumMap: Record<string, string> = Object.fromEntries(
 
   document.addEventListener("astro:page-load", updateBackLink);
   updateBackLink();
+})();
 </script>

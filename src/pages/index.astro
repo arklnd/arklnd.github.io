@@ -38,30 +38,33 @@ const feedItems: FeedItem[] = [
       return { kind: "album" as const, date: new Date(album.date!), album, coverPhoto };
     }),
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+// Computed here: Astro 7 doesn't expose `Astro` to expressions inside a slot="head" script.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Arijit's Blog",
+  "description": "A personal blog about technology, systems, tools, ideas, photography and thought sharing.",
+  "url": Astro.site?.href,
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Arijit Kundu",
+    "url": Astro.site?.href,
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": `${Astro.site?.href}search?q={search_term_string}`,
+    },
+    "query-input": "required name=search_term_string",
+  },
+};
 ---
 
 <Layout description="A personal blog about technology, systems, tools, ideas, photography and thought sharing.">
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Arijit's Blog",
-    "description": "A personal blog about technology, systems, tools, ideas, photography and thought sharing.",
-    "url": Astro.site?.href,
-    "inLanguage": "en",
-    "author": {
-      "@type": "Person",
-      "name": "Arijit Kundu",
-      "url": Astro.site?.href,
-    },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": `${Astro.site?.href}search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
-  })} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <header slot="before-nav" class="home-header">
     <div class="home-header-top-rule"></div>
     <div class="home-header-masthead">
