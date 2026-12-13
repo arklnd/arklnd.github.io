@@ -12,6 +12,10 @@ on:
         description: "Force gallery image reprocessing"
         type: boolean
         default: false
+      instagram_photos:
+        description: "Gallery filenames to (re)post to Instagram, space-separated (e.g. IMG_1.jpg IMG_2.jpg)"
+        type: string
+        default: ""
 
 # Allow this job to clone the repo and create a page deployment
 permissions:
@@ -91,6 +95,58 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  post-instagram:
+    needs: deploy
+    runs-on: ubuntu-latest
+    # Never post the same photo twice concurrently from overlapping runs
+    concurrency:
+      group: post-instagram
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Collect newly added gallery photos
+        id: photos
+        env:
+          BEFORE: ${{ github.event.before }}
+          MANUAL: ${{ inputs.instagram_photos }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FILES="$MANUAL"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "No usable base commit — skipping Instagram posting."
+            FILES=""
+          else
+            # Only top-level source images that were added (not modified) in this push
+            FILES=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- public/images/gallery/ \
+              | grep -E '^public/images/gallery/[^/]+\.(jpe?g|png|webp)$' \
+              | xargs -r -n1 basename || true)
+          fi
+          FILES=$(echo $FILES | xargs)
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+          echo "Queued for Instagram: ${FILES:-<none>}"
+
+      - name: Setup Bun
+        if: steps.photos.outputs.files != ''
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: steps.photos.outputs.files != ''
+        run: bun install --frozen-lockfile
+
+      - name: Post photos to Instagram
+        if: steps.photos.outputs.files != ''
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.ZERNIO_INSTAGRAM_ACCOUNT_ID }}
+          FILES: ${{ steps.photos.outputs.files }}
+        run: bun scripts/post-instagram.mjs $FILES
 
   notify-indexing:
     needs: deploy
