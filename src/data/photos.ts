@@ -469,6 +469,16 @@ const photos: GalleryPhoto[] = [
     place: "RDB Primarc Techno Park, Kolkata",
     tags: ["architecture", "office", "Kolkata", "urban"],
   },
+  // ── Street cat, 2025-10-05 ──
+  {
+    slug: "what-hooman",
+    filename: "what_hooman.jpg",
+    caption: "What, hooman?",
+    alt: "White and ginger cat in profile on a wet paved courtyard at night, looking away with string lights and a glowing neon sign in the blurred background",
+    date: "2025-10-05",
+    tags: ["cat", "street cat", "pets", "animals", "night", "bokeh", "string lights", "portrait"],
+    camera: "Moto G64",
+  },
   // ── Village Life, 2025-07 to 2025-09 ──
   {
     slug: "img-20250929-154731931-hdr",
