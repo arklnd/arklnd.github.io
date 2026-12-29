@@ -45,6 +45,61 @@ export interface Album {
 }
 
 const photos: GalleryPhoto[] = [
+  {
+    slug: "chuna-valley-pxl-20261228-090036341",
+    filename: "chuna-valley-PXL_20261228_090036341.PHOTOSPHERE.jpg",
+    caption: "Chuna Valley — photosphere",
+    alt: "360° photosphere of Chuna Valley in Tawang, Arunachal Pradesh",
+    date: "2026-12-28",
+    place: "Chuna Valley, Tawang, Arunachal Pradesh",
+    tags: ["Chuna Valley", "Tawang", "Arunachal Pradesh", "photosphere", "360", "mountains", "valley", "travel", "northeast India"],
+    camera: "Google Pixel",
+    panorama: true,
+  },
+  {
+    slug: "gongkar-la-pxl-20261228-100317572",
+    filename: "gongkar-la-PXL_20261228_100317572.PHOTOSPHERE.jpg",
+    caption: "Gongkar La — photosphere",
+    alt: "360° photosphere at Gongkar La pass in Tawang, Arunachal Pradesh",
+    date: "2026-12-28",
+    place: "Gongkar La, Tawang, Arunachal Pradesh",
+    tags: ["Gongkar La", "Tawang", "Arunachal Pradesh", "photosphere", "360", "mountain pass", "mountains", "travel", "northeast India"],
+    camera: "Google Pixel",
+    panorama: true,
+  },
+  {
+    slug: "hanging-bridge-on-way-to-mago-pxl-20261227-120015997",
+    filename: "hanging-bridge-on-way-to-mago-PXL_20261227_120015997.PHOTOSPHERE.jpg",
+    caption: "Hanging bridge on the way to Mago — photosphere",
+    alt: "360° photosphere of a hanging bridge on the way to Mago, Tawang, Arunachal Pradesh",
+    date: "2026-12-27",
+    place: "On the way to Mago, Tawang, Arunachal Pradesh",
+    tags: ["Mago", "hanging bridge", "Tawang", "Arunachal Pradesh", "photosphere", "360", "travel", "northeast India"],
+    camera: "Google Pixel",
+    panorama: true,
+  },
+  {
+    slug: "on-way-to-mago-pxl-20261227-123106012",
+    filename: "on-way-to-mago-PXL_20261227_123106012.PHOTOSPHERE.jpg",
+    caption: "On the way to Mago — photosphere",
+    alt: "360° photosphere on the road to Mago, Tawang, Arunachal Pradesh",
+    date: "2026-12-27",
+    place: "On the way to Mago, Tawang, Arunachal Pradesh",
+    tags: ["Mago", "Tawang", "Arunachal Pradesh", "photosphere", "360", "mountains", "travel", "northeast India"],
+    camera: "Google Pixel",
+    panorama: true,
+  },
+  {
+    slug: "near-mago-pxl-20261227-130132459",
+    filename: "near-mago-PXL_20261227_130132459.PHOTOSPHERE.jpg",
+    caption: "Near Mago — photosphere",
+    alt: "360° photosphere near Mago village, Tawang, Arunachal Pradesh",
+    date: "2026-12-27",
+    place: "Near Mago, Tawang, Arunachal Pradesh",
+    tags: ["Mago", "Tawang", "Arunachal Pradesh", "photosphere", "360", "mountains", "travel", "northeast India"],
+    camera: "Google Pixel",
+    panorama: true,
+  },
   //==== Biharinath, 2026-11-29 ====
   {
     slug: "img-20261129-165803350",
@@ -543,6 +598,22 @@ const photos: GalleryPhoto[] = [
 ];
 
 export const albums: Album[] = [
+  {
+    slug: "tawang",
+    title: "Tawang",
+    description: "360° photospheres from Tawang district — Chuna Valley, Gongkar La, and the road to Mago.",
+    coverSlug: "gongkar-la-pxl-20261228-100317572",
+    tags: ["Tawang", "Arunachal Pradesh", "Mago", "Gongkar La", "Chuna Valley", "photosphere", "360", "mountains", "travel", "northeast India"],
+    location: "Tawang, Arunachal Pradesh",
+    date: "2026-12-28",
+    photoSlugs: [
+      "hanging-bridge-on-way-to-mago-pxl-20261227-120015997",
+      "on-way-to-mago-pxl-20261227-123106012",
+      "near-mago-pxl-20261227-130132459",
+      "chuna-valley-pxl-20261228-090036341",
+      "gongkar-la-pxl-20261228-100317572",
+    ],
+  },
   {
     slug: "biharinath",
     title: "Biharinath",
