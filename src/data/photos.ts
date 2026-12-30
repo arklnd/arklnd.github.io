@@ -698,9 +698,9 @@ const photos: GalleryPhoto[] = [
 
 export const albums: Album[] = [
   {
-    slug: "tawang",
-    title: "Tawang",
-    description: "360° photospheres from Tawang district — Chuna Valley, Gongkar La, and the road to Mago.",
+    slug: "arunachal-pradesh",
+    title: "Arunachal Pradesh",
+    description: "Photos and 360° photospheres from Tawang district — Chuna Valley, Gongkar La, and the road to Mago.",
     coverSlug: "gongkar-la-pxl-20261228-100317572",
     tags: ["Tawang", "Arunachal Pradesh", "Mago", "Gongkar La", "Chuna Valley", "photosphere", "360", "mountains", "travel", "northeast India"],
     location: "Tawang, Arunachal Pradesh",
