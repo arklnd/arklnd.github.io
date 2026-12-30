@@ -77,6 +77,10 @@ const jsonLd = {
     <div class="home-header-bottom-rule"></div>
   </header>
   <section class="home">
+    <p class="home-intro">
+      I'm Arijit, a software engineer in Kolkata. I write about technology, systems and tools, often by building them from scratch to see how they work, and share photos from my bike rides across Bengal and the North-East.
+      <a href={`${import.meta.env.BASE_URL}about`}>More about me &rarr;</a>
+    </p>
     <ul class="post-grid" role="list">
       {feedItems.map((item) => item.kind === "post" ? (
         <PostCard
@@ -105,6 +109,21 @@ const jsonLd = {
 </Layout>
 
 <style>
+  .home-intro {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 46rem;
+    margin: var(--space-md) auto var(--space-lg);
+    text-align: center;
+    color: var(--color-text-secondary, var(--color-text));
+  }
+
+  .home-intro a {
+    white-space: nowrap;
+    color: var(--color-link);
+  }
+
   .home-header {
     margin-top: var(--space-md);
     margin-bottom: 0;
