@@ -157,6 +157,15 @@ const photos: GalleryPhoto[] = [
     tags: ["Sangetsar Tso", "Madhuri Lake", "lake", "Tawang", "Arunachal Pradesh", "travel", "mountains", "northeast India"],
   },
   {
+    slug: "dear-dolu-10ta-homestay-tawang-20261225-174538",
+    filename: "dear-dolu-10ta-homestay-tawang_20261225_174538.jpg",
+    caption: "Dear Dolu 10ta Homestay, Tawang",
+    alt: "Dear Dolu 10ta Homestay — Tawang, Arunachal Pradesh",
+    date: "2026-12-25",
+    place: "Dear Dolu 10ta Homestay, Tawang, Arunachal Pradesh",
+    tags: ["Dear Dolu 10ta Homestay", "homestay", "Tawang", "Arunachal Pradesh", "travel", "northeast India"],
+  },
+  {
     slug: "chuna-valley-pxl-20261228-090036341",
     filename: "chuna-valley-PXL_20261228_090036341.PHOTOSPHERE.jpg",
     caption: "Chuna Valley — photosphere",
@@ -735,6 +744,7 @@ export const albums: Album[] = [
       "near-mago-20261227-130722",
       "mago-20261227-131046",
       "sangetsar-tso-1798626642124",
+      "dear-dolu-10ta-homestay-tawang-20261225-174538",
     ],
   },
   {
