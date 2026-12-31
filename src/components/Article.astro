@@ -7,6 +7,8 @@ import ProjectLink from "./ProjectLink.astro";
 import TagPill from "./TagPill.astro";
 import { getProjectById } from "../data/projects";
 import type { Project } from "../data/projects";
+import { CATEGORY_META } from "../data/categories";
+import { buildDiscussMailto } from "../utils/discussMail";
 import type { Category } from "../data/categories";
 
 interface Props {
@@ -27,11 +29,16 @@ interface Props {
   category: Category;
 }
 
-const { title, date, description, readingTime, slug, projectId, tags = [], bengali = false, lastModified } = Astro.props;
+const { title, date, description, readingTime, slug, projectId, tags = [], bengali = false, lastModified, category } = Astro.props;
 const project: Project | undefined = projectId ? getProjectById(projectId) : undefined;
 
 const postUrl = new URL(Astro.url.pathname, Astro.site).href;
-const discussHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURIComponent(`Discuss: ${title}`)}&body=${encodeURIComponent(`\r\n${postUrl}`)}`;
+const discussHref = buildDiscussMailto({
+  subject: `Discuss: ${title}`,
+  prompts: CATEGORY_META[category].discussPrompts,
+  title,
+  url: postUrl,
+});
 
 const formattedDate = date.toLocaleDateString("en-US", {
   year: "numeric",
@@ -135,7 +142,7 @@ const formattedLastModified = showUpdated
   </Prose>
   {project && <ProjectLink project={project} />}
 
-  <!--==== Opens the reader's mail client with the post title as subject ====-->
+  <!--==== Opens the reader's mail client with the post title as subject and a category-specific reply template ====-->
   <div class="article-discuss">
     <a href={discussHref} class="discuss-btn">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

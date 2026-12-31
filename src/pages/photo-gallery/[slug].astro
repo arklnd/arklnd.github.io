@@ -2,6 +2,7 @@
 import Layout from "../../components/Layout.astro";
 import Reactions from "../../components/Reactions.astro";
 import PanoramaViewer from "../../components/PanoramaViewer.astro";
+import { buildDiscussMailto, PHOTO_DISCUSS_PROMPTS, PANORAMA_DISCUSS_PROMPTS } from "../../utils/discussMail";
 import photos, { albums } from "../../data/photos";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import type { GalleryPhoto } from "../../data/photos";
@@ -80,7 +81,15 @@ const jsonLd = JSON.stringify({
 const albumMap: Record<string, string> = Object.fromEntries(
   albums.map((a) => [a.slug, a.title])
 );
-const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURIComponent(`Feedback: ${photo.caption || altText || photo.slug}`)}&body=${encodeURIComponent(`\r\n${canonicalUrl}`)}`;
+const feedbackTitle = photo.caption || altText || photo.slug;
+//==== Panoramas get viewer-specific prompts because the 360 viewer is custom-built ====
+const feedbackHref = buildDiscussMailto({
+  subject: `Feedback: ${feedbackTitle}`,
+  prompts: photo.panorama ? PANORAMA_DISCUSS_PROMPTS : PHOTO_DISCUSS_PROMPTS,
+  title: feedbackTitle,
+  url: canonicalUrl,
+  label: photo.panorama ? "Panorama" : "Photo",
+});
 ---
 
 <Layout title={photo.caption || altText} description={description} ogImage={ogImage} bare>
