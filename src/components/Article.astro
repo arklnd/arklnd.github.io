@@ -30,6 +30,9 @@ interface Props {
 const { title, date, description, readingTime, slug, projectId, tags = [], bengali = false, lastModified } = Astro.props;
 const project: Project | undefined = projectId ? getProjectById(projectId) : undefined;
 
+const postUrl = new URL(Astro.url.pathname, Astro.site).href;
+const discussHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURIComponent(`Discuss: ${title}`)}&body=${encodeURIComponent(`\r\n${postUrl}`)}`;
+
 const formattedDate = date.toLocaleDateString("en-US", {
   year: "numeric",
   month: "long",
@@ -130,8 +133,19 @@ const formattedLastModified = showUpdated
   <Prose bengali={bengali}>
     <slot />
   </Prose>
-
   {project && <ProjectLink project={project} />}
+
+  <!--==== Opens the reader's mail client with the post title as subject ====-->
+  <div class="article-discuss">
+    <a href={discussHref} class="discuss-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="m22 7-10 6L2 7"/>
+      </svg>
+      <span>Discuss this post</span>
+    </a>
+  </div>
+
 </article>
 
 <!-- Podcast dialog modal -->
@@ -336,6 +350,40 @@ const formattedLastModified = showUpdated
     align-items: center;
     gap: var(--space-sm);
     margin-top: var(--space-sm);
+  }
+
+  /*==== Discuss-by-email button ====*/
+  .article-discuss {
+    margin-top: var(--space-xl);
+    display: flex;
+    justify-content: center;
+  }
+
+  .discuss-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-link) 25%, transparent);
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .discuss-btn:hover {
+    background: color-mix(in srgb, var(--color-link) 14%, transparent);
+    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-link) 12%, transparent);
+  }
+
+  .discuss-btn:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
   }
 
   /* ── Podcast trigger button ──────────────── */
