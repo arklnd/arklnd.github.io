@@ -2,6 +2,7 @@
 import Layout from "../../components/Layout.astro";
 import Reactions from "../../components/Reactions.astro";
 import ReactionsBadge from "../../components/ReactionsBadge.astro";
+import { buildDiscussMailto, ALBUM_DISCUSS_PROMPTS } from "../../utils/discussMail";
 import photos, { albums } from "../../data/photos";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import type { GalleryPhoto } from "../../data/photos";
@@ -32,7 +33,13 @@ const ogImage = coverPhoto
   : undefined;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
-const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURIComponent(`Feedback: ${album.title}`)}&body=${encodeURIComponent(`\r\n${canonicalUrl}`)}`;
+const feedbackHref = buildDiscussMailto({
+  subject: `Feedback: ${album.title}`,
+  prompts: ALBUM_DISCUSS_PROMPTS,
+  title: album.title,
+  url: canonicalUrl,
+  emoji: "🖼️",
+});
 
 // ── SEO: combine album + photo keywords (deduplicated) ──
 const uniquePlaces = [...new Set(albumPhotos.map((p) => p.place).filter(Boolean))];
@@ -183,7 +190,7 @@ const albumJsonLd = JSON.stringify({
           <rect x="2" y="4" width="20" height="16" rx="2"/>
           <path d="m22 7-10 6L2 7"/>
         </svg>
-        <span>Send feedback</span>
+        <span>Feedback via mail</span>
       </a>
     </div>
 

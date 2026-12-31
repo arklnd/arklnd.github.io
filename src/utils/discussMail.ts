@@ -6,8 +6,8 @@ interface DiscussMailOptions {
   prompts: readonly string[];
   title: string;
   url: string;
-  //==== Word shown before the title in the footer line, for example "Post" or "Photo" ====
-  label?: string;
+  //==== Emoji shown before the title in the footer line, for example 📝 for a post or 📷 for a photo ====
+  emoji?: string;
 }
 
 //==== Prompts for a regular photo in the gallery viewer ====
@@ -24,15 +24,22 @@ export const PANORAMA_DISCUSS_PROMPTS = [
   "What this place made me think of:",
 ] as const;
 
+//==== Prompts for a whole photo album, mostly trips but generic enough for any album ====
+export const ALBUM_DISCUSS_PROMPTS = [
+  "Which photo or moment stayed with me:",
+  "A route, place or tip I'd add:",
+  "A similar place or trip from my own life:",
+] as const;
+
 //==== Builds a mailto: link with the prompts first and the page link below a divider ====
-export function buildDiscussMailto({ subject, prompts, title, url, label = "Post" }: DiscussMailOptions): string {
+export function buildDiscussMailto({ subject, prompts, title, url, emoji = "📝" }: DiscussMailOptions): string {
   const body = [
     "Hi 👋 Arijit,",
     "",
     ...prompts.flatMap((prompt) => [prompt, "", ""]),
     "--",
-    `${label}: ${title}`,
-    url,
+    `${emoji}: ${title}`,
+    `🌐: ${url}`,
   ].join("\r\n");
   return `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

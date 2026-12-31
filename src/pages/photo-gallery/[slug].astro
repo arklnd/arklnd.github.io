@@ -88,7 +88,7 @@ const feedbackHref = buildDiscussMailto({
   prompts: photo.panorama ? PANORAMA_DISCUSS_PROMPTS : PHOTO_DISCUSS_PROMPTS,
   title: feedbackTitle,
   url: canonicalUrl,
-  label: photo.panorama ? "Panorama" : "Photo",
+  emoji: photo.panorama ? "🌄" : "📷",
 });
 ---
 
@@ -156,7 +156,7 @@ const feedbackHref = buildDiscussMailto({
           <rect x="2" y="4" width="20" height="16" rx="2"/>
           <path d="m22 7-10 6L2 7"/>
         </svg>
-        <span>Send feedback</span>
+        <span>Feedback via mail</span>
       </a>
     </div>
 
