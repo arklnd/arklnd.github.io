@@ -225,9 +225,12 @@ const { src, alt } = Astro.props;
       let hasMotionTarget = false;
       const MOTION_SMOOTHING = 0.18;
       const motionEuler = new Euler(0, 0, 0, "YXZ");
+      const motionDeviceEuler = new Euler(0, 0, 0, "YXZ");
       const motionTargetQuaternion = new Quaternion();
       const motionDeviceQuaternion = new Quaternion();
-      const motionCorrectionQuaternion = new Quaternion(); // full 3-axis offset: camera * inverse(device)
+      //==== Yaw/pitch offsets (rad) between device and camera; roll is never calibrated ====
+      let motionYawOffset = 0;
+      let motionPitchOffset = 0;
       const motionScreenQuaternion = new Quaternion();
       const motionZAxis = new Vector3(0, 0, 1);
       const motionCameraAdjustment = new Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
@@ -276,19 +279,25 @@ const { src, alt } = Astro.props;
         if (isPinching) return;
 
         setQuaternionFromDeviceOrientation(motionDeviceQuaternion, e);
+        motionDeviceEuler.setFromQuaternion(motionDeviceQuaternion, "YXZ");
 
         if (!hasMotionTarget) {
-          // Full 3-axis calibration: correction = camera * inverse(device)
-          // This preserves the complete orientation relationship (yaw + pitch + roll)
-          motionCorrectionQuaternion
-            .copy(camera.quaternion)
-            .multiply(motionDeviceQuaternion.clone().invert());
+          //==== Calibrate yaw and pitch only, as offsets in YXZ euler space ====
+          //==== A world-space 3-axis correction skews the turning axis when the phone is held tilted ====
+          //==== Roll stays absolute so a stale screen angle mid-rotation can never be baked in ====
+          motionEuler.setFromQuaternion(camera.quaternion, "YXZ");
+          motionYawOffset = motionEuler.y - motionDeviceEuler.y;
+          motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
         }
 
-        // target = correction * device  (preserves all 3 axes of offset)
-        motionTargetQuaternion
-          .copy(motionCorrectionQuaternion)
-          .multiply(motionDeviceQuaternion);
+        const pitchLimit = LAT_MAX * DEG2RAD;
+        motionEuler.set(
+          Math.max(-pitchLimit, Math.min(pitchLimit, motionDeviceEuler.x + motionPitchOffset)),
+          motionDeviceEuler.y + motionYawOffset,
+          motionDeviceEuler.z,
+          "YXZ"
+        );
+        motionTargetQuaternion.setFromEuler(motionEuler);
         hasMotionTarget = true;
         needsRender = true;
       }
@@ -300,6 +309,9 @@ const { src, alt } = Astro.props;
           motionEnabled = false;
           window.removeEventListener("deviceorientation", onDeviceOrientation, true);
           resetMotionOrigin();
+          //==== Drop the leftover gyro roll so the view returns to a level horizon ====
+          manualViewDirty = true;
+          needsRender = true;
           setMotionButtonState();
           return;
         }
@@ -412,6 +424,14 @@ const { src, alt } = Astro.props;
         }
       }, { passive: true });
 
+      //==== The browser cancels touches on rotation; without this isPinching and the cached screen angle stay stuck ====
+      el.addEventListener("touchcancel", () => {
+        if (!isPinching) return;
+        isPinching = false;
+        cachedScreenAngle = null;
+        if (motionEnabled) resetMotionOrigin();
+      }, { passive: true });
+
       // ── Double-tap to reset zoom ──
       let lastTapTime = 0;
       el.addEventListener("touchend", (e) => {
@@ -457,9 +477,12 @@ const { src, alt } = Astro.props;
       function resize() {
         const w = el.clientWidth;
         const h = el.clientHeight;
+        if (w === 0 || h === 0) return;
         renderer.setSize(w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        //==== setSize clears the canvas and ResizeObserver runs after rAF, so draw now to avoid a blank frame on rotation ====
+        renderer.render(scene, camera);
         needsRender = true;
       }
       const ro = new ResizeObserver(resize);
@@ -529,7 +552,9 @@ const { src, alt } = Astro.props;
         // Only render when something changed
         if (moved || needsRender) {
           if (manualViewDirty) {
-            camera.rotation.set(lat * DEG2RAD, -lon * DEG2RAD, 0, "YXZ");
+            //==== Keep the gyro roll while motion is on so touching the view does not snap the horizon level ====
+            const roll = motionEnabled ? camera.rotation.z : 0;
+            camera.rotation.set(lat * DEG2RAD, -lon * DEG2RAD, roll, "YXZ");
             manualViewDirty = false;
           }
           renderer.render(scene, camera);

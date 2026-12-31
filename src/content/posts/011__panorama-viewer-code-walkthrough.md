@@ -622,6 +622,8 @@ el.addEventListener("touchend", (e) => {
 
 **`cachedScreenAngle = null`** — unlock. Future orientation events will read the live value.
 
+**`touchcancel`** — the browser cancels active touches when the screen rotates, which fires `touchcancel` instead of `touchend`. A matching handler releases `isPinching` and `cachedScreenAngle` the same way. Without it, an interrupted pinch leaves motion frozen and the screen angle stuck at its pre-rotation value.
+
 **Remaining finger sync:**
 ```typescript
 if (e.touches.length === 1) {
@@ -729,9 +731,11 @@ let motionEnabled = false;
 let hasMotionTarget = false;
 const MOTION_SMOOTHING = 0.18;
 const motionEuler = new Euler(0, 0, 0, "YXZ");
+const motionDeviceEuler = new Euler(0, 0, 0, "YXZ");
 const motionTargetQuaternion = new Quaternion();
 const motionDeviceQuaternion = new Quaternion();
-const motionCorrectionQuaternion = new Quaternion();
+let motionYawOffset = 0;    // radians, camera yaw − device yaw at calibration
+let motionPitchOffset = 0;  // radians, camera pitch − device pitch at calibration
 const motionScreenQuaternion = new Quaternion();
 const motionZAxis = new Vector3(0, 0, 1);
 const motionCameraAdjustment = new Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
@@ -819,16 +823,22 @@ function onDeviceOrientation(e: DeviceOrientationEvent) {
   if (isPinching) return;
 
   setQuaternionFromDeviceOrientation(motionDeviceQuaternion, e);
+  motionDeviceEuler.setFromQuaternion(motionDeviceQuaternion, "YXZ");
 
   if (!hasMotionTarget) {
-    motionCorrectionQuaternion
-      .copy(camera.quaternion)
-      .multiply(motionDeviceQuaternion.clone().invert());
+    motionEuler.setFromQuaternion(camera.quaternion, "YXZ");
+    motionYawOffset = motionEuler.y - motionDeviceEuler.y;
+    motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
   }
 
-  motionTargetQuaternion
-    .copy(motionCorrectionQuaternion)
-    .multiply(motionDeviceQuaternion);
+  const pitchLimit = LAT_MAX * DEG2RAD;
+  motionEuler.set(
+    Math.max(-pitchLimit, Math.min(pitchLimit, motionDeviceEuler.x + motionPitchOffset)),
+    motionDeviceEuler.y + motionYawOffset,
+    motionDeviceEuler.z,
+    "YXZ"
+  );
+  motionTargetQuaternion.setFromEuler(motionEuler);
   hasMotionTarget = true;
   needsRender = true;
 }
@@ -842,21 +852,25 @@ function onDeviceOrientation(e: DeviceOrientationEvent) {
 
 **Calibration branch (`!hasMotionTarget`):**
 ```typescript
-motionCorrectionQuaternion
-  .copy(camera.quaternion)                        // start with current camera orientation
-  .multiply(motionDeviceQuaternion.clone().invert());  // subtract current device orientation
+motionEuler.setFromQuaternion(camera.quaternion, "YXZ");   // where the user is looking
+motionYawOffset = motionEuler.y - motionDeviceEuler.y;     // subtract where the phone points
+motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
 ```
 
-Note `.clone().invert()` — we must clone before inverting because `.invert()` is a mutating operation. If we inverted `motionDeviceQuaternion` directly, we'd corrupt it for the next line.
+Only yaw (`.y`) and pitch (`.x`) are calibrated. Roll (`.z`) is deliberately left out: it is set by gravity, so there is nothing to calibrate. A full quaternion offset (`camera × device⁻¹`) is a world-space rotation, and it skews the turning axis whenever the phone is held tilted. It also bakes in any momentary roll error — for example the one caused by the OS flipping `screen.orientation.angle` halfway through a portrait/landscape rotation.
 
 **Target computation:**
 ```typescript
-motionTargetQuaternion
-  .copy(motionCorrectionQuaternion)     // apply the constant bias
-  .multiply(motionDeviceQuaternion);    // then the live device rotation
+motionEuler.set(
+  clamp(motionDeviceEuler.x + motionPitchOffset),  // pitch: device + offset, limited to LAT_MAX
+  motionDeviceEuler.y + motionYawOffset,           // yaw: device + offset
+  motionDeviceEuler.z,                             // roll: straight from the device
+  "YXZ"
+);
+motionTargetQuaternion.setFromEuler(motionEuler);
 ```
 
-This runs every frame (at sensor rate). The correction quaternion stays fixed between recalibrations.
+This runs every frame (at sensor rate). The two offsets stay fixed between recalibrations.
 
 ### 10.7 Motion Button Toggle
 
@@ -1027,9 +1041,11 @@ At 60fps: `0.5 × 60 = 30°/sec`. From max FOV (110°) to min (30°) takes ~2.7 
 function resize() {
   const w = el.clientWidth;
   const h = el.clientHeight;
+  if (w === 0 || h === 0) return;
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
   needsRender = true;
 }
 const ro = new ResizeObserver(resize);
@@ -1048,10 +1064,12 @@ ro.observe(el);
 
 ### 12.2 The Resize Sequence
 
-1. `renderer.setSize(w, h)` — resizes the canvas element AND the internal framebuffer
-2. `camera.aspect = w / h` — updates the projection matrix's aspect ratio
-3. `camera.updateProjectionMatrix()` — recomputes the matrix with new aspect
-4. `needsRender = true` — schedule a re-render with the new dimensions
+1. `if (w === 0 || h === 0) return` — skip a hidden or collapsed container, which would otherwise give a `NaN` aspect ratio
+2. `renderer.setSize(w, h)` — resizes the canvas element AND the internal framebuffer (this clears the canvas)
+3. `camera.aspect = w / h` — updates the projection matrix's aspect ratio
+4. `camera.updateProjectionMatrix()` — recomputes the matrix with new aspect
+5. `renderer.render(scene, camera)` — redraw immediately. `ResizeObserver` callbacks run *after* `requestAnimationFrame` callbacks in the same frame, so waiting for the next animation frame would paint one blank frame on every rotation
+6. `needsRender = true` — the animation loop draws once more to pick up any pending view change
 
 Order matters: if we rendered before updating the projection matrix, one frame would show stretched content.
 
