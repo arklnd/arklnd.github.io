@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { CATEGORY_IDS } from "./data/categories";
 
 /**
  * Post files may carry a leading ordering index (e.g. `1__foo.md`, `102__bar.mdx`).
@@ -30,8 +31,8 @@ const posts = defineCollection({
     date: z.coerce.date(),
     /** Last modified date — used for dateModified in structured data and article:modified_time OG tag */
     lastModified: z.coerce.date().optional(),
-    /** Category of the post — one of engineering, travel or philosophy */
-    category: z.enum(["engineering", "travel", "philosophy"]),
+    /***==== Category of the post, see src/data/categories.ts ====***/
+    category: z.enum(CATEGORY_IDS),
     /** Tags for content clustering, topical authority, and structured data keywords */
     tags: z.array(z.string()).default([]),
     /** OG image path (relative to public/) for social sharing and structured data */

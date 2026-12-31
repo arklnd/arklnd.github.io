@@ -1,3 +1,5 @@
+import type { Category } from "./categories";
+
 export interface GalleryPhoto {
   /** Unique slug — used in the URL */
   slug: string;
@@ -40,6 +42,8 @@ export interface Album {
   location?: string;
   /** Album date (YYYY-MM-DD) for datePublished in JSON-LD */
   date?: string;
+  /***==== Category used to group the album in the home feed ====***/
+  category: Category;
   /** Map link for the album location */
   mapLink?: string;
 }
@@ -766,6 +770,7 @@ export const albums: Album[] = [
   {
     slug: "arunachal-pradesh",
     title: "Arunachal Pradesh",
+    category: "travel",
     description: "Photos and 360° photospheres from Tawang district — Chuna Valley, Gongkar La, and the road to Mago.",
     coverSlug: "gongkar-la-pxl-20261228-100317572",
     tags: ["Tawang", "Arunachal Pradesh", "Mago", "Gongkar La", "Chuna Valley", "photosphere", "360", "mountains", "travel", "northeast India"],
@@ -800,6 +805,7 @@ export const albums: Album[] = [
   {
     slug: "biharinath",
     title: "Biharinath",
+    category: "travel",
     description: "Dusk at the foot of Biharinath, Bankura's tallest hill — forested slopes, a fading sky, and the Scram 440 parked by the road.",
     coverSlug: "img-20261129-165919244",
     tags: ["Biharinath", "hill", "forest", "Bankura", "Saltora", "West Bengal", "dusk", "sunset", "Royal Enfield", "Scram 440", "motorcycle", "nature"],
@@ -817,6 +823,7 @@ export const albums: Album[] = [
   {
     slug: "paharpur",
     title: "Paharpur",
+    category: "travel",
     description: "Rocky cliffs, a winding river, and dry hills — a June afternoon at Paharpur.",
     coverSlug: "paharpur-20260619-scene-03",
     tags: ["landscape", "nature", "river", "rocks", "cliff", "wildlife", "rural India"],
@@ -843,6 +850,7 @@ export const albums: Album[] = [
   {
     slug: "dwarakeswar-river",
     title: "Dwarakeswar River",
+    category: "travel",
     description: "আমাদের ছোটো নদী চলে বাঁকে বাঁকে\nবৈশাখ মাসে তার হাঁটু জল থাকে।\nপার হয়ে যায় গোরু, পার হয় গাড়ি,\nদুই ধার উঁচু তার, ঢালু তার পাড়ি।\n\nচিক্ চিক্ করে বালি, কোথা নাই কাদা,\nএকধারে কাশবন ফুলে ফুলে সাদা।\nকিচিমিচি করে সেথা শালিকের ঝাঁক,\nরাতে ওঠে থেকে থেকে শেয়ালের হাঁক।\n\n- বিশ্বকবি রবীন্দ্রনাথ ঠাকুর",
     coverSlug: "img-20260617-190601093",
     tags: ["river", "Dwarakeswar", "water", "nature", "West Bengal"],
@@ -858,6 +866,7 @@ export const albums: Album[] = [
   {
     slug: "futiyari-dam",
     title: "Futiyari Dam",
+    category: "travel",
     description: "The Futiyari Dam reservoir and its surroundings.",
     coverSlug: "img-20260517-174154563",
     tags: ["dam", "reservoir", "water", "infrastructure", "Futiyari"],
@@ -869,6 +878,7 @@ export const albums: Album[] = [
   {
     slug: "rdb-primarc-techno-park",
     title: "RDB Primarc Techno Park",
+    category: "engineering",
     description: "Indoor and outdoor shots at RDB Primarc Techno Park, Kolkata.",
     coverSlug: "pxl-20260106-151337751",
     tags: ["indoor", "outdoor", "architecture", "office", "urban", "Kolkata"],
@@ -879,6 +889,7 @@ export const albums: Album[] = [
   {
     slug: "kolakham",
     title: "Kolakham",
+    category: "travel",
     description: "A tranquil village on the edge of Neora Valley National Park at 6,500 ft — dense tropical forests, misty dawns, and distant views of Kanchenjunga.",
     coverSlug: "img-20251220-062804772",
     tags: ["Kolakham", "Neora Valley", "Kalimpong", "West Bengal", "forest", "dawn", "Kanchenjunga", "mountains", "nature", "travel", "northeast India"],
@@ -890,6 +901,7 @@ export const albums: Album[] = [
   {
     slug: "rishop",
     title: "Rishop",
+    category: "travel",
     description: "A quiet Lepcha hamlet at ~8,500 ft amid forests of pine, birch, and fir — panoramic sunrise views of snow-capped Kanchenjunga and the eastern Himalayan range.",
     coverSlug: "img-20251220-200019338-hdr",
     tags: ["Rishop", "Rishyap", "Kalimpong", "West Bengal", "Kanchenjunga", "Lepcha", "pine forest", "mountains", "sunrise", "HDR", "travel", "northeast India"],
@@ -901,6 +913,7 @@ export const albums: Album[] = [
   {
     slug: "kalimpong-tour",
     title: "Kalimpong Tour",
+    category: "travel",
     description: "Forest dawns at Kolakham (6,500 ft) and panoramic Kanchenjunga views at Rishop (8,500 ft) — a December circuit through the offbeat hills of Kalimpong district.",
     coverSlug: "img-20251220-062804772",
     tags: ["Rishop", "Kolakham", "Kalimpong", "Neora Valley", "Kanchenjunga", "West Bengal", "mountains", "forest", "travel", "northeast India", "North Bengal"],
@@ -920,6 +933,7 @@ export const albums: Album[] = [
   {
     slug: "village-life",
     title: "Village Life",
+    category: "travel",
     description: "Slices of everyday rural life — fields, paths, and quiet afternoons.",
     coverSlug: "img-20250929-154731931-hdr",
     tags: ["village", "rural", "nature", "everyday life", "West Bengal"],
@@ -933,6 +947,7 @@ export const albums: Album[] = [
   {
     slug: "way-to-sikkim",
     title: "Way to Sikkim",
+    category: "travel",
     description: "Scenes from the road to Sikkim.",
     coverSlug: "img-20250330-152723182-hdr",
     tags: ["mountains", "road trip", "Sikkim", "Lachen", "hills", "travel", "northeast India"],

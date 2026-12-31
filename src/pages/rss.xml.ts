@@ -16,7 +16,7 @@ export async function GET(context: APIContext) {
     description: post.data.description,
     link: `/posts/${post.id}`,
     author: post.data.author,
-    categories: post.data.tags,
+    categories: [post.data.category, ...post.data.tags],
   }));
 
   const photoItems = photos

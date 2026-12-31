@@ -1,0 +1,116 @@
+---
+import Layout from "../../../components/Layout.astro";
+import Heading from "../../../components/Heading.astro";
+import CategoryNav from "../../../components/CategoryNav.astro";
+import Feed from "../../../components/Feed.astro";
+import { CATEGORY_IDS, CATEGORY_META } from "../../../data/categories";
+import type { Category } from "../../../data/categories";
+import { getFeedItems } from "../../../utils/feed";
+
+export function getStaticPaths() {
+  return CATEGORY_IDS.map((category) => ({ params: { category }, props: { category } }));
+}
+
+const { category } = Astro.props as { category: Category };
+const { label, description } = CATEGORY_META[category];
+const items = await getFeedItems(category);
+
+const base = import.meta.env.BASE_URL;
+const rssHref = `${base}category/${category}/rss.xml`;
+const categoryUrl = new URL(`/category/${category}`, Astro.site).href;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": `${label} — Arijit's Blog`,
+    "description": description,
+    "url": categoryUrl,
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Arijit's Blog",
+      "url": Astro.site?.href,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": Astro.site?.href },
+      { "@type": "ListItem", "position": 2, "name": label, "item": categoryUrl },
+    ],
+  },
+];
+---
+
+<Layout title={label} description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <link slot="head" rel="alternate" type="application/rss+xml" title={`Arijit's Blog — ${label}`} href={rssHref} />
+  <section class="category-page">
+    <header class="category-header">
+      <Heading as="h1">{label}</Heading>
+      <p class="category-description">{description}</p>
+      <p class="category-meta">
+        {items.length} item{items.length !== 1 ? "s" : ""}
+        <span aria-hidden="true"> · </span>
+        <a href={rssHref} class="category-rss" data-astro-reload>
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11a9 9 0 0 1 9 9" />
+            <path d="M4 4a16 16 0 0 1 16 16" />
+            <circle cx="5" cy="19" r="1" />
+          </svg>
+          Follow {label} via RSS
+        </a>
+      </p>
+    </header>
+
+    <CategoryNav active={category} />
+
+    {items.length > 0 ? (
+      <Feed items={items} />
+    ) : (
+      <p class="category-empty">Nothing in {label} yet.</p>
+    )}
+  </section>
+</Layout>
+
+<style>
+  .category-header {
+    text-align: center;
+    margin: var(--space-lg) 0;
+  }
+
+  .category-description {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 38rem;
+    margin: 0 auto var(--space-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .category-meta {
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    color: var(--color-text-tertiary);
+  }
+
+  .category-rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--color-text-tertiary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .category-rss:hover {
+    color: var(--color-link);
+  }
+
+  .category-empty {
+    text-align: center;
+    font-family: var(--font-body);
+    color: var(--color-text-secondary);
+  }
+</style>

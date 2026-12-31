@@ -1,11 +1,11 @@
 ---
 import Layout from "../components/Layout.astro";
 import Heading from "../components/Heading.astro";
-import PostCard from "../components/PostCard.astro";
-import AlbumCard from "../components/AlbumCard.astro";
+import CategoryNav from "../components/CategoryNav.astro";
+import Feed from "../components/Feed.astro";
 import TagPill from "../components/TagPill.astro";
 import { getCollection } from "astro:content";
-import photos, { albums } from "../data/photos";
+import { getFeedItems } from "../utils/feed";
 
 const posts = (await getCollection("posts", ({ data }) => import.meta.env.DEV || import.meta.env.PUBLIC_LOCAL_DEV === "true" || !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -23,21 +23,8 @@ const topTags = Array.from(tagMap.entries())
   .slice(0, 12)
   .map(([tag]) => tag);
 
-// Build a combined chronological feed of posts + albums
-type FeedItem =
-  | { kind: "post"; date: Date; post: (typeof posts)[number] }
-  | { kind: "album"; date: Date; album: (typeof albums)[number]; coverPhoto: (typeof photos)[number] | undefined };
-
-const feedItems: FeedItem[] = [
-  ...posts.map((post) => ({ kind: "post" as const, date: post.data.date, post })),
-  ...albums
-    .filter((album) => album.date)
-    .map((album) => {
-      const coverSlug = album.coverSlug ?? album.photoSlugs[0];
-      const coverPhoto = photos.find((p) => p.slug === coverSlug);
-      return { kind: "album" as const, date: new Date(album.date!), album, coverPhoto };
-    }),
-].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+// Combined chronological feed of posts + albums
+const feedItems = await getFeedItems();
 
 // Computed here: Astro 7 doesn't expose `Astro` to expressions inside a slot="head" script.
 const jsonLd = {
@@ -81,18 +68,8 @@ const jsonLd = {
       I'm Arijit, a software engineer in Kolkata. I write about technology, systems and tools, often by building them from scratch to see how they work, and share photos from my bike rides across Bengal and the North-East.
       <a href={`${import.meta.env.BASE_URL}about`}>More about me &rarr;</a>
     </p>
-    <ul class="post-grid" role="list">
-      {feedItems.map((item) => item.kind === "post" ? (
-        <PostCard
-          slug={item.post.id}
-          variant="grid"
-          reactions={true}
-          transition={true}
-        />
-      ) : (
-        <AlbumCard album={item.album} coverPhoto={item.coverPhoto} />
-      ))}
-    </ul>
+    <CategoryNav />
+    <Feed items={feedItems} />
 
     <section class="home-tags" aria-label="Browse by topic">
       <div class="home-tags-header">
@@ -187,19 +164,7 @@ const jsonLd = {
     letter-spacing: 0.06em;
   }
 
-  .post-grid {
-    list-style: none;
-    padding: 0;
-    columns: 3 300px;
-    column-gap: calc(var(--space-lg) * 1.5);
-    column-rule: 1px solid var(--color-text);
-  }
-
   @media (max-width: 640px) {
-    .post-grid {
-      columns: 1;
-    }
-
     .home-tagline {
       overflow: hidden;
       white-space: nowrap;

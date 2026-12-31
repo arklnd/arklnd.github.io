@@ -3,6 +3,7 @@ import ReactionsBadge from "./ReactionsBadge.astro";
 import TagPill from "./TagPill.astro";
 import { getEntry } from "astro:content";
 import { getReadingTime } from "../utils/readingTime";
+import { CATEGORY_META } from "../data/categories";
 
 interface Props {
   slug: string;
@@ -27,7 +28,7 @@ const {
 const post = await getEntry("posts", slug);
 if (!post) throw new Error(`PostCard: post not found for slug "${slug}"`);
 
-const { title, description, date, tags = [], draft = false } = post.data;
+const { title, description, date, category, tags = [], draft = false } = post.data;
 const body = post.body ?? "";
 const wordCount = body.split(/\s+/).filter(Boolean).length;
 const readingTime = getReadingTime(body);
@@ -46,6 +47,9 @@ const iso = date.toISOString();
 <li class:list={["pc", `pc--${variant}`, { "pc--draft": draft }]}>
   <a href={href} aria-label={title} class="pc-link">
     <div class="pc-body">
+      {(variant === "grid" || variant === "list") && (
+        <span class="pc-category">{CATEGORY_META[category].label}</span>
+      )}
       <span
         class:list={["pc-title", { bengali: isBengali }]}
         transition:name={transition ? `post-title-${slug}` : undefined}
@@ -118,6 +122,15 @@ const iso = date.toISOString();
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
+  }
+
+  .pc-category {
+    font-family: var(--font-heading);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-link);
   }
 
   .pc-title {

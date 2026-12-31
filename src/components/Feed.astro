@@ -1,0 +1,40 @@
+---
+import PostCard from "./PostCard.astro";
+import AlbumCard from "./AlbumCard.astro";
+import type { FeedItem } from "../utils/feed";
+
+interface Props {
+  items: FeedItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="post-grid" role="list">
+  {items.map((item) => item.kind === "post" ? (
+    <PostCard
+      slug={item.post.id}
+      variant="grid"
+      reactions={true}
+      transition={true}
+    />
+  ) : (
+    <AlbumCard album={item.album} coverPhoto={item.coverPhoto} />
+  ))}
+</ul>
+
+<style>
+  .post-grid {
+    list-style: none;
+    padding: 0;
+    columns: 3 300px;
+    column-gap: calc(var(--space-lg) * 1.5);
+    column-rule: 1px solid var(--color-text);
+  }
+
+  @media (max-width: 640px) {
+    .post-grid {
+      columns: 1;
+    }
+  }
+</style>

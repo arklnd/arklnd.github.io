@@ -7,6 +7,7 @@ import ProjectLink from "./ProjectLink.astro";
 import TagPill from "./TagPill.astro";
 import { getProjectById } from "../data/projects";
 import type { Project } from "../data/projects";
+import type { Category } from "../data/categories";
 
 interface Props {
   title: string;
@@ -23,7 +24,7 @@ interface Props {
   /** Last modified date — shown as "Updated" when different from published date */
   lastModified?: Date;
   /***==== Category of the post: engineering, travel or philosophy ====***/
-  category: "engineering" | "travel" | "philosophy";
+  category: Category;
 }
 
 const { title, date, description, readingTime, slug, projectId, tags = [], bengali = false, lastModified } = Astro.props;

@@ -1,0 +1,100 @@
+---
+import { CATEGORY_IDS, CATEGORY_META } from "../data/categories";
+import type { Category } from "../data/categories";
+import { getFeedItems } from "../utils/feed";
+
+interface Props {
+  /***==== Selected category, or undefined when the combined feed is shown ====***/
+  active?: Category;
+}
+
+const { active } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const items = await getFeedItems();
+const chips = [
+  { id: undefined, label: "All", href: base, count: items.length },
+  ...CATEGORY_IDS.map((id) => ({
+    id,
+    label: CATEGORY_META[id].label,
+    href: `${base}category/${id}`,
+    count: items.filter((item) => item.category === id).length,
+  })),
+];
+---
+
+<nav class="cn" aria-label="Browse by category">
+  <ul class="cn-list" role="list">
+    {chips.map((chip) => (
+      <li>
+        <a
+          href={chip.href}
+          class:list={["cn-chip", { active: chip.id === active }]}
+          aria-current={chip.id === active ? "page" : undefined}
+        >
+          <span class="cn-name">{chip.label}</span>
+          <span class="cn-count">{chip.count}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .cn {
+    margin-bottom: var(--space-lg);
+  }
+
+  .cn-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .cn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cn-chip:hover {
+    border-color: var(--color-link);
+    color: var(--color-link);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .cn-chip.active {
+    border-color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 12%, var(--color-surface));
+    color: var(--color-link);
+    font-weight: 600;
+  }
+
+  .cn-count {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.3rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--color-link) 12%, transparent);
+    color: var(--color-link);
+  }
+</style>
