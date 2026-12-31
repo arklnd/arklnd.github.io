@@ -34,6 +34,7 @@ const ogImage = `${siteUrl}/images/gallery/og/${photo.filename}.jpg`;
 const displayImage = isDev ? `${base}images/gallery/${photo.filename}` : `${base}images/gallery/display/${photo.filename}.webp`;
 const thumbImage = isDev ? `${base}images/gallery/${photo.filename}` : `${base}images/gallery/thumbs/${photo.filename}.webp`;
 const pageUrl = `${siteUrl}/photo-gallery/${photo.slug}`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 // ── SEO: build rich description & keywords ──
 const photoAlbums = albums.filter((a) => a.photoSlugs.includes(photo.slug));
@@ -79,6 +80,7 @@ const jsonLd = JSON.stringify({
 const albumMap: Record<string, string> = Object.fromEntries(
   albums.map((a) => [a.slug, a.title])
 );
+const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURIComponent(`Feedback: ${photo.caption || altText || photo.slug}`)}&body=${encodeURIComponent(`\r\n${canonicalUrl}`)}`;
 ---
 
 <Layout title={photo.caption || altText} description={description} ogImage={ogImage} bare>
@@ -111,6 +113,14 @@ const albumMap: Record<string, string> = Object.fromEntries(
 
     <div class="viewer-overlay top-bar">
       <a href={`${base}photo-gallery`} class="back-link" id="back-link">&lt; Back to Gallery</a>
+      <!--==== Opens the reader's mail client with the photo caption as subject ====-->
+      <a href={feedbackHref} class="feedback-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-10 6L2 7"/>
+        </svg>
+        <span>Send feedback</span>
+      </a>
     </div>
 
     <div class="viewer-overlay bottom-bar">
@@ -293,6 +303,10 @@ const albumMap: Record<string, string> = Object.fromEntries(
     right: 0;
     padding: var(--space-md) var(--space-lg);
     background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
   }
 
   .back-link {
@@ -308,6 +322,33 @@ const albumMap: Record<string, string> = Object.fromEntries(
 
   .back-link:hover {
     opacity: 1;
+  }
+
+  /*==== Feedback button, glass pill matching the album pills ====*/
+  .feedback-btn,
+  .feedback-btn:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .feedback-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #fff;
   }
 
   .bottom-bar {

@@ -31,6 +31,9 @@ const ogImage = coverPhoto
   ? `${siteUrl}/images/gallery/og/${coverPhoto.filename}.jpg`
   : undefined;
 
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURIComponent(`Feedback: ${album.title}`)}&body=${encodeURIComponent(`\r\n${canonicalUrl}`)}`;
+
 // ── SEO: combine album + photo keywords (deduplicated) ──
 const uniquePlaces = [...new Set(albumPhotos.map((p) => p.place).filter(Boolean))];
 const uniqueCaptions = [...new Set(albumPhotos.map((p) => p.caption).filter(Boolean))];
@@ -171,6 +174,17 @@ const albumJsonLd = JSON.stringify({
           </div>
         </figure>
       ))}
+    </div>
+
+    <!--==== Opens the reader's mail client with the album title as subject ====-->
+    <div class="album-feedback">
+      <a href={feedbackHref} class="feedback-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-10 6L2 7"/>
+        </svg>
+        <span>Send feedback</span>
+      </a>
     </div>
 
   </article>
@@ -617,6 +631,40 @@ const albumJsonLd = JSON.stringify({
     top: 6px;
     right: 6px;
     z-index: 1;
+  }
+
+  /*==== Feedback button ====*/
+  .album-feedback {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+
+  .feedback-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-link) 25%, transparent);
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .feedback-btn:hover {
+    background: color-mix(in srgb, var(--color-link) 14%, transparent);
+    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-link) 12%, transparent);
+  }
+
+  .feedback-btn:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
   }
 
   @media (max-width: 600px) {
