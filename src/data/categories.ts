@@ -1,5 +1,5 @@
 //==== Single source of truth for post and album categories ====
-export const CATEGORY_IDS = ["engineering", "travel", "philosophy"] as const;
+export const CATEGORY_IDS = ["engineering", "travel", "philosophy", /*"cooking"*/] as const;
 
 export type Category = (typeof CATEGORY_IDS)[number];
 
@@ -35,6 +35,15 @@ export const CATEGORY_META: Record<
       "A habit or idea that worked for me:",
     ],
   },
+  /*cooking: {
+    label: "Cooking",
+    description: "Recipes, cooking experiments and culinary adventures.",
+    discussPrompts: [
+      "A recipe I'd try:",
+      "A tip from my own cooking:",
+      "A question for you:",
+    ],
+  },*/
 };
 
 //==== Narrows an arbitrary string to a known category ====
