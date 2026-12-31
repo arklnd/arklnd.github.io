@@ -1,6 +1,14 @@
 ---
 const year = new Date().getFullYear();
 const base = import.meta.env.BASE_URL;
+const buildCommit = __BUILD_COMMIT__;
+const buildTime = __BUILD_TIME__;
+//==== Shift UTC build time by +05:30 to display in IST ====
+const buildTimeIst = new Date(Date.parse(buildTime) + 5.5 * 60 * 60 * 1000).toISOString();
+const buildHour24 = Number(buildTimeIst.slice(11, 13));
+const buildHour12 = buildHour24 % 12 || 12;
+const buildMeridiem = buildHour24 < 12 ? "AM" : "PM";
+const buildTimeLabel = `${buildTimeIst.slice(0, 10)} ${buildHour12}:${buildTimeIst.slice(14, 16)} ${buildMeridiem} IST`;
 ---
 
 <footer class="footer" aria-label="Site footer">
@@ -20,6 +28,12 @@ const base = import.meta.env.BASE_URL;
     <a href="https://linkedin.com/in/a1kundu" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
   </nav>
   <p>&copy; {year} ArijitK.in - All rights reserved by Arijit Kundu.</p>
+  <p class="footer-build">
+    Build{" "}
+    <code>{buildCommit}</code>{" "}
+    <span class="footer-dot" aria-hidden="true">&middot;</span>{" "}
+    <time datetime={buildTime}>{buildTimeLabel}</time>
+  </p>
 </footer>
 
 <style>
@@ -81,6 +95,15 @@ const base = import.meta.env.BASE_URL;
     text-align: center;
     letter-spacing: 0.03em;
     /* text-transform: uppercase; */
+  }
+
+  .footer .footer-build {
+    margin-top: var(--space-xs);
+  }
+
+  .footer-build code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: inherit;
   }
 
   .sr-only {

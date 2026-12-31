@@ -8,10 +8,17 @@ import AstroPWA from "@vite-pwa/astro";
 import { execSync } from "child_process";
 
 const commitHash = execSync("git rev-parse --short HEAD").toString().trim();
+const buildTime = new Date().toISOString();
 
 export default defineConfig({
   site: "https://arijitk.in",
   base: process.env.ASTRO_BASE || "/",
+  vite: {
+    define: {
+      __BUILD_COMMIT__: JSON.stringify(commitHash),
+      __BUILD_TIME__: JSON.stringify(buildTime),
+    },
+  },
   integrations: [
     mdx(),
     sitemap(),
