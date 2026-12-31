@@ -2,6 +2,7 @@
 title: "Latest AI Terms You Need to Know in 2026"
 description: "A curated YouTube playlist + chronological AI/LLM evolution timeline — from the Transformer paper to Agentic AI and Agent Skills — with a deep-dive curriculum on how MCP tool calls consume your context window."
 date: 2026-07-15
+category: engineering
 tags: [
   "ai",
   "ai-glossary",

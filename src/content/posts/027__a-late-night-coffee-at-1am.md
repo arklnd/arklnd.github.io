@@ -2,6 +2,7 @@
 title: "A late night coffee ☕ @ 1am 🌙"
 description: ""
 date: 2026-11-02
+category: philosophy
 tags: ["personal", "coffee"]
 ---
 

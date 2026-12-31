@@ -2,6 +2,7 @@
 title: "TOTP as Primary Auth — Designing a Disposable Office Booking System in a Hurry"
 description: "A system design case study on using TOTP as the sole authentication mechanism for a short-lived internal tool: why identity providers were overkill, why unauthorized reads don't matter when the data is meant to be broadcast, and why sometimes the best architecture is the one you can ship this week."
 date: 2026-05-31
+category: engineering
 tags: ["system-design", "totp", "authentication", "security", "architecture", "case-study"]
 ---
 

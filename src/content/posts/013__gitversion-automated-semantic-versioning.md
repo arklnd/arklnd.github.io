@@ -2,6 +2,7 @@
 title: "GitVersion — Automated Semantic Versioning from Your Git History"
 description: "A deep dive into GitVersion: what it is, how it derives version numbers from your Git graph, and an honest look at where it shines and where it gets in the way."
 date: 2026-07-03T10:00:00
+category: engineering
 tags: ["git", "versioning", "semver", "ci-cd", "devops", "dotnet", "gitflow"]
 ---
 

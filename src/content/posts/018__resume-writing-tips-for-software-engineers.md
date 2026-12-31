@@ -2,6 +2,7 @@
 title: "Your Resume Has 15 Seconds — Here's How Not to Waste Them"
 description: "Common resume mistakes software engineers make and practical tips to fix them — based on two real conversations that pushed me to write this."
 date: 2026-07-26
+category: engineering
 tags: ["career", "resume", "tips", "software-engineering"]
 ---
 

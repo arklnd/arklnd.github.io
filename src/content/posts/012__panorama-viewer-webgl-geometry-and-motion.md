@@ -2,6 +2,7 @@
 title: "Building a 360° Panorama Viewer with Three.js — Geometry, Rendering & Device Motion"
 description: "A deep dive into the geometry, projection math, and gyroscope-driven motion mode behind a WebGL panorama viewer built as an Astro component using Three.js."
 date: 2026-06-24
+category: engineering
 tags: ["webgl", "three.js", "panorama", "geometry", "astro", "3d", "quaternion", "device-orientation"]
 ---
 

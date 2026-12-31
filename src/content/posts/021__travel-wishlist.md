@@ -2,6 +2,7 @@
 title: "Places I Want to Travel"
 description: "A personal running list of places I want to visit someday."
 date: 2026-08-02
+category: travel
 tags: ["personal", "travel", "wishlist"]
 draft: true
 ---

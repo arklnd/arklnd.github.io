@@ -2,6 +2,7 @@
 title: "360° Panorama Viewer — Part 2: The Code, Line by Line"
 description: "A code-focused walkthrough of the PanoramaViewer Astro component — WebGL setup, geometry construction, event wiring, quaternion gyro tracking, synchronization guards, and failure recovery patterns."
 date: 2026-06-24
+category: engineering
 tags: ["webgl", "three.js", "panorama", "astro", "typescript", "quaternion", "device-orientation", "code-walkthrough"]
 ---
 

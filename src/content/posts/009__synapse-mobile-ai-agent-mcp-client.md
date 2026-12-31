@@ -2,6 +2,7 @@
 title: "Synapse — A Mobile-First AI Agent with MCP Support"
 description: "How a simple office seat-booking frustration led to building an LLM-provider-agnostic AI agent for Android that connects to arbitrary MCP servers, runs code, searches the web, manages files, and delegates to sub-agents."
 date: 2026-06-17
+category: engineering
 tags: ["flutter", "dart", "android", "ai", "mcp", "agent", "llm"]
 project: "synapse"
 ---

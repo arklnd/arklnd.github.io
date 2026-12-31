@@ -30,6 +30,8 @@ const posts = defineCollection({
     date: z.coerce.date(),
     /** Last modified date — used for dateModified in structured data and article:modified_time OG tag */
     lastModified: z.coerce.date().optional(),
+    /** Category of the post — one of engineering, travel or philosophy */
+    category: z.enum(["engineering", "travel", "philosophy"]),
     /** Tags for content clustering, topical authority, and structured data keywords */
     tags: z.array(z.string()).default([]),
     /** OG image path (relative to public/) for social sharing and structured data */

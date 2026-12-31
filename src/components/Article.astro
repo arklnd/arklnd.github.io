@@ -22,6 +22,8 @@ interface Props {
   bengali?: boolean;
   /** Last modified date — shown as "Updated" when different from published date */
   lastModified?: Date;
+  /***==== Category of the post: engineering, travel or philosophy ====***/
+  category: "engineering" | "travel" | "philosophy";
 }
 
 const { title, date, description, readingTime, slug, projectId, tags = [], bengali = false, lastModified } = Astro.props;
