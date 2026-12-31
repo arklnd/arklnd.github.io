@@ -113,14 +113,6 @@ const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURICompon
 
     <div class="viewer-overlay top-bar">
       <a href={`${base}photo-gallery`} class="back-link" id="back-link">&lt; Back to Gallery</a>
-      <!--==== Opens the reader's mail client with the photo caption as subject ====-->
-      <a href={feedbackHref} class="feedback-btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="4" width="20" height="16" rx="2"/>
-          <path d="m22 7-10 6L2 7"/>
-        </svg>
-        <span>Send feedback</span>
-      </a>
     </div>
 
     <div class="viewer-overlay bottom-bar">
@@ -149,6 +141,14 @@ const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURICompon
         )}
         <Reactions slug={`photo:${photo.slug}`} />
       </div>
+      <!--==== Opens the reader's mail client with the photo caption as subject ====-->
+      <a href={feedbackHref} class="feedback-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-10 6L2 7"/>
+        </svg>
+        <span>Send feedback</span>
+      </a>
     </div>
 
     <nav class="viewer-overlay nav-overlay" aria-label="Photo navigation">
@@ -303,10 +303,6 @@ const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURICompon
     right: 0;
     padding: var(--space-md) var(--space-lg);
     background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 100%);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
   }
 
   .back-link {
@@ -342,6 +338,7 @@ const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURICompon
     border-radius: 999px;
     text-decoration: none;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
@@ -357,9 +354,15 @@ const feedbackHref = `mailto:mr.kundu.arijit@gmail.com?subject=${encodeURICompon
     right: 0;
     padding: var(--space-xl) var(--space-lg) var(--space-lg);
     background: linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
   }
 
   .photo-info {
+    flex: 1;
+    min-width: 0;
     max-width: 600px;
   }
 
