@@ -551,51 +551,53 @@ When the device rotates from portrait to landscape, the screen pixels rotate but
 - Upside down: `orient = 180°` → rotate -180° around Z
 - Landscape (right): `orient = 270°` → rotate -270° around Z
 
-### 6.4 Calibration — Yaw and Pitch Offsets
+### 6.4 Calibration — Heading Only
 
 The device orientation gives us an **absolute** orientation (relative to magnetic north + gravity). But the user might have their phone pointing east while looking north in the panorama. We need a mapping from device space to view space.
 
-Both the device quaternion and the camera quaternion are decomposed into **YXZ Euler angles** — yaw $\psi$ about the world's vertical axis, pitch $\theta$, and roll $\varphi$ about the viewing axis:
+Gravity already fixes two of the three rotation axes: pitch (how far up or down the phone points) and roll (how far it is tilted about the viewing axis) are physically meaningful, so the viewer takes them straight from the device. The only thing that is arbitrary is the **heading** — which way is "north" inside the panorama. So the only calibrated value is a rotation about the world's vertical axis.
+
+**Calibration formula** — the heading of the device's forward vector $f_{device}$ is compared with the heading the user is looking at:
 
 $$
-q = R_y(\psi) \cdot R_x(\theta) \cdot R_z(\varphi)
-$$
-
-**Calibration formula** — only yaw and pitch are calibrated:
-
-$$
-\Delta\psi = \psi_{camera} - \psi_{device}, \qquad \Delta\theta = \theta_{camera} - \theta_{device}
+\Delta\psi = \psi_{camera} - \operatorname{atan2}(-f_{x},\, -f_{z})
 $$
 
 Where:
-- $\psi_{camera}, \theta_{camera}$ = where the user is currently looking in the panorama
-- $\psi_{device}, \theta_{device}$ = where the phone is currently pointing
+- $\psi_{camera}$ = the heading the user is currently looking at in the panorama
+- $f = q_{device} \cdot (0, 0, -1)$ = the direction the back of the phone points
 
 **Application each frame:**
 
 $$
-q_{target} = R_y(\psi_{device} + \Delta\psi) \cdot R_x(\theta_{device} + \Delta\theta) \cdot R_z(\varphi_{device})
+q_{target} = R_y(\Delta\psi) \cdot q_{device,new}
 $$
 
 **Proof that this works:**
 
-At calibration time the device angles equal the ones used to compute the offsets, so $\psi_{target} = \psi_{camera}$ and $\theta_{target} = \theta_{camera}$. The view is exactly where the user left it — no jump.
+At calibration time $q_{device,new} = q_{device}$, so the target's heading is $\psi_{device} + \Delta\psi = \psi_{camera}$. The view is exactly where the user left it — no jump.
 
-Now turn the phone on the spot by $\delta$ about the vertical axis. Only $\psi_{device}$ changes (by $\delta$), so:
+Now turn the phone on the spot by $\delta$ about the vertical axis. $R_y(\delta)$ commutes with the offset, so:
 
 $$
-\psi_{target} = \psi_{camera} + \delta, \qquad \theta_{target} = \theta_{camera}, \qquad \varphi_{target} = \varphi_{device}
+q_{target} = R_y(\Delta\psi) \cdot R_y(\delta) \cdot q_{device} = R_y(\delta) \cdot q_{target,0}
 $$
 
-The view turns by exactly $\delta$ with no pitch or roll drift. Correct.
+The view turns by exactly $\delta$ about the vertical axis — no pitch or roll drift, however the phone is held. Correct.
 
 **Why not a full quaternion offset?** An earlier version used $q_{correction} = q_{camera} \cdot q_{device}^{-1}$ and $q_{target} = q_{correction} \cdot q_{device,new}$. That is a *world-space* rotation, so when the phone is held tilted (most people look at a phone about 40° below the horizon) the correction tilts the axis the view turns around. In a simulation with the phone pitched 50°, a 90° turn on the spot produced only 62° of yaw plus 30° of pitch drift and 48° of roll — the panorama visibly slid out of alignment with the real world.
 
-**Why roll is never calibrated:** roll is fixed by gravity, so there is nothing to calibrate. It also makes the viewer self-healing. When the phone rotates between portrait and landscape, the OS flips `screen.orientation.angle` halfway through the physical rotation, so for a few hundred milliseconds the screen compensation is off by up to 45° and the view is briefly rolled. If a recalibration lands in that window (a finger lifting after a drag, a pinch ending), a calibrated roll would bake the error in permanently. With absolute roll the error disappears as soon as the rotation finishes. Yaw and pitch — the only things that are calibrated — are unaffected by a roll error.
+**Why not a pitch offset too?** It is tempting to also calibrate pitch so a vertical drag "sticks". Every version of that fails in a different way:
 
+- *In Euler space* ($\theta_{target} = \theta_{device} + \Delta\theta$): when the phone points straight up or down, the YXZ decomposition flips yaw and roll by 180° and mirrors the pitch. With an offset the view cannot follow that flip — in simulation, a view dragged to the top plus the phone tilted down through the nadir produced a **161° jump in a single 1° device step**.
+- *In the phone's own frame* ($q_{target} = R_y(\Delta\psi) \cdot q_{device} \cdot R_x(\Delta\theta)$): continuous everywhere, but the offset swings around the viewing axis whenever the roll changes, so tilting the phone slides the heading sideways, and a roll error at recalibration time shifts the heading permanently (a 41° error in simulation).
+
+A shift of elevation that depends only on the viewing direction cannot be continuous at the poles — they are a topological singularity of the sphere. So pitch stays absolute and a vertical drag has nothing to offset; tilt the phone to look up or down.
+
+**Why roll is never calibrated:** it is also fixed by gravity. When the phone rotates between portrait and landscape, the OS flips `screen.orientation.angle` halfway through the physical rotation, so for a few hundred milliseconds the screen compensation is off by up to 45° and the view is briefly rolled. If a recalibration lands in that window (a finger lifting after a drag, a pinch ending), a calibrated roll would bake the error in permanently. With absolute roll the error disappears as soon as the rotation finishes. The heading is measured from the forward vector, which the screen compensation (a rotation about the viewing axis) cannot change, so it is immune too.
 ### 6.5 Recalibration Triggers
 
-The yaw/pitch offsets are recomputed whenever `hasMotionTarget` is cleared:
+The heading offset is recomputed whenever `hasMotionTarget` is cleared:
 
 ```javascript
 function resetMotionOrigin() {
@@ -620,7 +622,7 @@ sequenceDiagram
     Note over Gyro: SLERP suppressed (activePointers > 0)
     User->>Pointer: pointerup
     Pointer->>Gyro: resetMotionOrigin() — clear hasMotionTarget
-    Gyro->>Gyro: Next event: recalibrate yaw/pitch offsets
+    Gyro->>Gyro: Next event: recalibrate heading offset
     Gyro->>Cam: SLERP resumes from new baseline
 
     Note over User,Cam: Scenario 2 — Pinch ends
@@ -633,7 +635,7 @@ sequenceDiagram
     Note over User,Cam: Scenario 3 — Motion mode toggled on
     User->>Gyro: Button click → motionEnabled = true
     Gyro->>Gyro: resetMotionOrigin() — fresh calibration
-    Gyro->>Gyro: First event: offsets = camera angles − device angles
+    Gyro->>Gyro: First event: heading offset = camera heading − device heading
     Gyro->>Cam: SLERP begins
 ```
 
@@ -641,13 +643,18 @@ On the next `deviceorientation` event after `hasMotionTarget = false`:
 
 ```javascript
 if (!hasMotionTarget) {
-  motionEuler.setFromQuaternion(camera.quaternion, "YXZ");
-  motionYawOffset = motionEuler.y - motionDeviceEuler.y;
-  motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
+  motionForward.set(0, 0, -1).applyQuaternion(motionDeviceQuaternion);
+  if (motionForward.x * motionForward.x + motionForward.z * motionForward.z > 1e-4) {
+    motionYawOffset = -lon * DEG2RAD - Math.atan2(-motionForward.x, -motionForward.z);
+    motionYawQuaternion.setFromAxisAngle(motionYAxis, motionYawOffset);
+  }
 }
+motionTargetQuaternion.copy(motionYawQuaternion).multiply(motionDeviceQuaternion);
 ```
 
-This makes the new device position correspond to the current view — seamless transitions with no visible jump.
+The `1e-4` guard skips calibration when the phone points almost straight up or down, where the heading of the forward vector is undefined — the previous offset is kept instead.
+
+This makes the new device heading correspond to the current view. The view's pitch and roll then glide (through the SLERP smoothing) to the phone's actual pitch and roll — so the heading never jumps, and the only motion is the view settling onto where the phone really points.
 
 ### 6.6 SLERP — Spherical Linear Interpolation
 
@@ -828,7 +835,7 @@ if (motionEnabled && activePointers.size === 0 && !isPinching && hasMotionTarget
 }
 ```
 
-On `pointerup`, `resetMotionOrigin()` clears `hasMotionTarget`. The next `deviceorientation` event recalibrates — the new yaw/pitch offsets map the device's current direction to wherever the user dragged to. No jump occurs. While motion is on, the drag path keeps the camera's current roll (`camera.rotation.z`) instead of zeroing it, so touching the view never snaps the horizon level.
+On `pointerup`, `resetMotionOrigin()` clears `hasMotionTarget`. The next `deviceorientation` event recalibrates — the new heading offset maps the device's current heading to wherever the user dragged to, so the heading never jumps. While motion is on, a drag only turns the heading: vertical movement is ignored (`velocityY = 0`) because the phone owns pitch, and the drag path rebuilds the camera from `camera.rotation.x` and `camera.rotation.z` so touching the view never snaps the pitch or the horizon.
 
 ### 7.4 The Pinch-During-Gyro Problem
 

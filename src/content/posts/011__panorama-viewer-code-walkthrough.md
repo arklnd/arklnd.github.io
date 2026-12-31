@@ -472,7 +472,8 @@ el.addEventListener("pointermove", (e) => {
   const dx = (e.clientX - pointerX) * DRAG_SENSITIVITY * fovScale;
   const dy = (e.clientY - pointerY) * DRAG_SENSITIVITY * fovScale;
   velocityX = -dx;
-  velocityY = dy;
+  //==== In motion mode the phone owns pitch ====
+  velocityY = motionEnabled ? 0 : dy;
   didDrag = true;
   lon += velocityX;
   lat += velocityY;
@@ -731,12 +732,15 @@ let motionEnabled = false;
 let hasMotionTarget = false;
 const MOTION_SMOOTHING = 0.18;
 const motionEuler = new Euler(0, 0, 0, "YXZ");
-const motionDeviceEuler = new Euler(0, 0, 0, "YXZ");
 const motionTargetQuaternion = new Quaternion();
 const motionDeviceQuaternion = new Quaternion();
-let motionYawOffset = 0;    // radians, camera yaw − device yaw at calibration
-let motionPitchOffset = 0;  // radians, camera pitch − device pitch at calibration
+//==== World-vertical heading offset: the only calibrated value ====
+const motionYawQuaternion = new Quaternion();
+//==== Radians, camera heading minus device heading at calibration ====
+let motionYawOffset = 0;
+const motionForward = new Vector3();
 const motionScreenQuaternion = new Quaternion();
+const motionYAxis = new Vector3(0, 1, 0);
 const motionZAxis = new Vector3(0, 0, 1);
 const motionCameraAdjustment = new Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
 ```
@@ -823,22 +827,16 @@ function onDeviceOrientation(e: DeviceOrientationEvent) {
   if (isPinching) return;
 
   setQuaternionFromDeviceOrientation(motionDeviceQuaternion, e);
-  motionDeviceEuler.setFromQuaternion(motionDeviceQuaternion, "YXZ");
 
   if (!hasMotionTarget) {
-    motionEuler.setFromQuaternion(camera.quaternion, "YXZ");
-    motionYawOffset = motionEuler.y - motionDeviceEuler.y;
-    motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
+    motionForward.set(0, 0, -1).applyQuaternion(motionDeviceQuaternion);
+    if (motionForward.x * motionForward.x + motionForward.z * motionForward.z > 1e-4) {
+      motionYawOffset = -lon * DEG2RAD - Math.atan2(-motionForward.x, -motionForward.z);
+      motionYawQuaternion.setFromAxisAngle(motionYAxis, motionYawOffset);
+    }
   }
 
-  const pitchLimit = LAT_MAX * DEG2RAD;
-  motionEuler.set(
-    Math.max(-pitchLimit, Math.min(pitchLimit, motionDeviceEuler.x + motionPitchOffset)),
-    motionDeviceEuler.y + motionYawOffset,
-    motionDeviceEuler.z,
-    "YXZ"
-  );
-  motionTargetQuaternion.setFromEuler(motionEuler);
+  motionTargetQuaternion.copy(motionYawQuaternion).multiply(motionDeviceQuaternion);
   hasMotionTarget = true;
   needsRender = true;
 }
@@ -852,25 +850,31 @@ function onDeviceOrientation(e: DeviceOrientationEvent) {
 
 **Calibration branch (`!hasMotionTarget`):**
 ```typescript
-motionEuler.setFromQuaternion(camera.quaternion, "YXZ");   // where the user is looking
-motionYawOffset = motionEuler.y - motionDeviceEuler.y;     // subtract where the phone points
-motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
+//==== Where the phone points ====
+motionForward.set(0, 0, -1).applyQuaternion(motionDeviceQuaternion);
+//==== Camera heading minus phone heading ====
+motionYawOffset = -lon * DEG2RAD - Math.atan2(-motionForward.x, -motionForward.z);
+motionYawQuaternion.setFromAxisAngle(motionYAxis, motionYawOffset);
 ```
 
-Only yaw (`.y`) and pitch (`.x`) are calibrated. Roll (`.z`) is deliberately left out: it is set by gravity, so there is nothing to calibrate. A full quaternion offset (`camera × device⁻¹`) is a world-space rotation, and it skews the turning axis whenever the phone is held tilted. It also bakes in any momentary roll error — for example the one caused by the OS flipping `screen.orientation.angle` halfway through a portrait/landscape rotation.
+Only the **heading** is calibrated, as a rotation about the world's vertical axis. Pitch and roll are set by gravity, so they are taken straight from the device. `-lon * DEG2RAD` is the heading the user is looking at (the same sign flip as `camera.rotation.set(lat, -lon, 0)`), and `Math.atan2(-x, -z)` is the heading of the phone's forward vector in the same convention.
+
+The `> 1e-4` guard skips calibration when the phone points almost straight up or down: the forward vector has no horizontal component there, so its heading is undefined and the previous offset is kept.
+
+Why not calibrate pitch and roll as well?
+
+- A full quaternion offset (`camera × device⁻¹`) is a world-space rotation. It skews the turning axis whenever the phone is held tilted, and it bakes in any momentary roll error — for example the one caused by the OS flipping `screen.orientation.angle` halfway through a portrait/landscape rotation.
+- A pitch offset in Euler space flips by up to 160° in a single step when the phone points straight up or down, because the YXZ decomposition flips yaw and roll there.
+- A pitch offset in the phone's own frame is continuous, but it swings the heading whenever the roll changes.
+
+Heading is read from the forward vector, which a screen-angle error (a rotation about the viewing axis) cannot change, so recalibrating mid-rotation is safe.
 
 **Target computation:**
 ```typescript
-motionEuler.set(
-  clamp(motionDeviceEuler.x + motionPitchOffset),  // pitch: device + offset, limited to LAT_MAX
-  motionDeviceEuler.y + motionYawOffset,           // yaw: device + offset
-  motionDeviceEuler.z,                             // roll: straight from the device
-  "YXZ"
-);
-motionTargetQuaternion.setFromEuler(motionEuler);
+motionTargetQuaternion.copy(motionYawQuaternion).multiply(motionDeviceQuaternion);
 ```
 
-This runs every frame (at sensor rate). The two offsets stay fixed between recalibrations.
+This runs every frame (at sensor rate). The heading offset stays fixed between recalibrations.
 
 ### 10.7 Motion Button Toggle
 
@@ -980,7 +984,10 @@ function animate() {
   // ── Render ──
   if (moved || needsRender) {
     if (manualViewDirty) {
-      camera.rotation.set(lat * DEG2RAD, -lon * DEG2RAD, 0, "YXZ");
+      //==== In motion mode a drag only turns the heading; pitch and roll stay with the gyro ====
+      const pitch = motionEnabled ? camera.rotation.x : lat * DEG2RAD;
+      const roll = motionEnabled ? camera.rotation.z : 0;
+      camera.rotation.set(pitch, -lon * DEG2RAD, roll, "YXZ");
       manualViewDirty = false;
     }
     renderer.render(scene, camera);

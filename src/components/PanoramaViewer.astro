@@ -225,13 +225,15 @@ const { src, alt } = Astro.props;
       let hasMotionTarget = false;
       const MOTION_SMOOTHING = 0.18;
       const motionEuler = new Euler(0, 0, 0, "YXZ");
-      const motionDeviceEuler = new Euler(0, 0, 0, "YXZ");
       const motionTargetQuaternion = new Quaternion();
       const motionDeviceQuaternion = new Quaternion();
-      //==== Yaw/pitch offsets (rad) between device and camera; roll is never calibrated ====
+      //==== World-vertical heading offset: the only calibrated value ====
+      const motionYawQuaternion = new Quaternion();
+      //==== Radians, camera heading minus device heading at calibration ====
       let motionYawOffset = 0;
-      let motionPitchOffset = 0;
+      const motionForward = new Vector3();
       const motionScreenQuaternion = new Quaternion();
+      const motionYAxis = new Vector3(0, 1, 0);
       const motionZAxis = new Vector3(0, 0, 1);
       const motionCameraAdjustment = new Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
 
@@ -279,25 +281,19 @@ const { src, alt } = Astro.props;
         if (isPinching) return;
 
         setQuaternionFromDeviceOrientation(motionDeviceQuaternion, e);
-        motionDeviceEuler.setFromQuaternion(motionDeviceQuaternion, "YXZ");
 
         if (!hasMotionTarget) {
-          //==== Calibrate yaw and pitch only, as offsets in YXZ euler space ====
-          //==== A world-space 3-axis correction skews the turning axis when the phone is held tilted ====
-          //==== Roll stays absolute so a stale screen angle mid-rotation can never be baked in ====
-          motionEuler.setFromQuaternion(camera.quaternion, "YXZ");
-          motionYawOffset = motionEuler.y - motionDeviceEuler.y;
-          motionPitchOffset = motionEuler.x - motionDeviceEuler.x;
+          //==== Calibrate heading only, as a rotation about the world vertical axis ====
+          //==== Pitch and roll come straight from the device: any pitch/roll offset is skewed by roll and flips at the zenith ====
+          //==== Heading is read from the forward vector, which a stale screen angle cannot change ====
+          motionForward.set(0, 0, -1).applyQuaternion(motionDeviceQuaternion);
+          if (motionForward.x * motionForward.x + motionForward.z * motionForward.z > 1e-4) {
+            motionYawOffset = -lon * DEG2RAD - Math.atan2(-motionForward.x, -motionForward.z);
+            motionYawQuaternion.setFromAxisAngle(motionYAxis, motionYawOffset);
+          }
         }
 
-        const pitchLimit = LAT_MAX * DEG2RAD;
-        motionEuler.set(
-          Math.max(-pitchLimit, Math.min(pitchLimit, motionDeviceEuler.x + motionPitchOffset)),
-          motionDeviceEuler.y + motionYawOffset,
-          motionDeviceEuler.z,
-          "YXZ"
-        );
-        motionTargetQuaternion.setFromEuler(motionEuler);
+        motionTargetQuaternion.copy(motionYawQuaternion).multiply(motionDeviceQuaternion);
         hasMotionTarget = true;
         needsRender = true;
       }
@@ -353,7 +349,8 @@ const { src, alt } = Astro.props;
         const dx = (e.clientX - pointerX) * DRAG_SENSITIVITY * fovScale;
         const dy = (e.clientY - pointerY) * DRAG_SENSITIVITY * fovScale;
         velocityX = -dx;
-        velocityY = dy;
+        //==== In motion mode the phone owns pitch, so a vertical drag has nothing to offset ====
+        velocityY = motionEnabled ? 0 : dy;
         didDrag = true;
         lon += velocityX;
         lat += velocityY;
@@ -552,9 +549,10 @@ const { src, alt } = Astro.props;
         // Only render when something changed
         if (moved || needsRender) {
           if (manualViewDirty) {
-            //==== Keep the gyro roll while motion is on so touching the view does not snap the horizon level ====
+            //==== In motion mode a drag only turns the heading; pitch and roll stay with the gyro so touching never snaps the view ====
+            const pitch = motionEnabled ? camera.rotation.x : lat * DEG2RAD;
             const roll = motionEnabled ? camera.rotation.z : 0;
-            camera.rotation.set(lat * DEG2RAD, -lon * DEG2RAD, roll, "YXZ");
+            camera.rotation.set(pitch, -lon * DEG2RAD, roll, "YXZ");
             manualViewDirty = false;
           }
           renderer.render(scene, camera);
