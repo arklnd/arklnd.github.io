@@ -16,6 +16,10 @@ on:
         description: "Gallery filenames to (re)post to Instagram, space-separated (e.g. IMG_1.jpg IMG_2.jpg)"
         type: string
         default: ""
+      x_posts:
+        description: "Post slugs to (re)post to X, space-separated (e.g. the_greatest_lie beyond-success)"
+        type: string
+        default: ""
 
 # Allow this job to clone the repo and create a page deployment
 permissions:
@@ -231,6 +235,63 @@ jobs:
           ZERNIO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.ZERNIO_INSTAGRAM_ACCOUNT_ID }}
           FILES: ${{ steps.photos.outputs.files }}
         run: bun scripts/post-instagram.mjs $FILES
+
+  post-x:
+    #==== Also needs moodiary-import to read the bot commit that carries converted posts ====
+    needs: [moodiary-import, deploy]
+    #==== A failed or skipped import does not block the deploy, so only the deploy result decides ====
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    #==== Never tweet the same article twice concurrently from overlapping runs ====
+    concurrency:
+      group: post-x
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          #==== The deployed commit: the import bot commit when one was made, otherwise the pushed commit ====
+          ref: ${{ needs.moodiary-import.outputs.sha || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Collect newly published philosophy posts
+        id: posts
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          MANUAL: ${{ inputs.x_posts }}
+        run: |
+          ARGS=""
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            ARGS=$(echo $MANUAL | xargs)
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "No usable base commit — skipping X posting."
+          elif git diff --quiet "$BEFORE" HEAD -- src/content/posts/; then
+            echo "No post changes in this push."
+          else
+            #==== Everything since the push base, so the import bot commit is included ====
+            ARGS="--base $BEFORE --head HEAD"
+          fi
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+          echo "Queued for X: ${ARGS:-<none>}"
+
+      - name: Setup Bun
+        if: steps.posts.outputs.args != ''
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: steps.posts.outputs.args != ''
+        run: bun install --frozen-lockfile
+
+      - name: Post articles to X
+        if: steps.posts.outputs.args != ''
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_X_ACCOUNT_ID: ${{ secrets.ZERNIO_X_ACCOUNT_ID }}
+          ARGS: ${{ steps.posts.outputs.args }}
+        run: bun scripts/post-x.mjs $ARGS
 
   notify-indexing:
     needs: deploy
