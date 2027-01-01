@@ -36,6 +36,14 @@ const projects: Project[] = [
     repoUrl: "https://github.com/a1kundu/Synapse",
     tech: ["Flutter", "Dart", "MCP", "Android"],
   },
+  {
+    id: "cgit",
+    name: "cGit",
+    description:
+      "Terminal Git client in the spirit of GitHub Desktop and Sourcetree, built with Ratatui: computed commit graph, VS Code-style diffs, hunk staging, conflict resolver and a GitHub tab.",
+    repoUrl: "https://github.com/arklnd/cGit",
+    tech: ["Rust", "Ratatui", "Git", "TUI"],
+  },
 ];
 
 export default projects;
