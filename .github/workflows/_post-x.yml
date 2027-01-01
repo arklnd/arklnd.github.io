@@ -1,0 +1,73 @@
+name: Post articles to X (reusable)
+
+#==== Called by deploy.yml after the site is deployed. Tweets philosophy articles that went live in this push. ====
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit that was deployed: the Moodiary bot commit when there is one, otherwise the pushed commit"
+        type: string
+        default: ""
+      posts:
+        description: "Post slugs to (re)post, space-separated; only used on a manual run"
+        type: string
+        default: ""
+    secrets:
+      ZERNIO_API_KEY:
+        required: false
+      ZERNIO_X_ACCOUNT_ID:
+        required: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    #==== Never tweet the same article twice concurrently from overlapping runs ====
+    concurrency:
+      group: post-x
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          #==== The bot commit carries posts that were converted after the push ====
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Collect newly published philosophy posts
+        id: posts
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          MANUAL: ${{ inputs.posts }}
+        run: |
+          ARGS=""
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            ARGS=$(echo $MANUAL | xargs)
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "No usable base commit — skipping X posting."
+          elif git diff --quiet "$BEFORE" HEAD -- src/content/posts/; then
+            echo "No post changes in this push."
+          else
+            #==== Everything since the push base, so the import bot commit is included ====
+            ARGS="--base $BEFORE --head HEAD"
+          fi
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+          echo "Queued for X: ${ARGS:-<none>}"
+
+      - name: Setup Bun
+        if: steps.posts.outputs.args != ''
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: steps.posts.outputs.args != ''
+        run: bun install --frozen-lockfile
+
+      - name: Post articles to X
+        if: steps.posts.outputs.args != ''
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_X_ACCOUNT_ID: ${{ secrets.ZERNIO_X_ACCOUNT_ID }}
+          ARGS: ${{ steps.posts.outputs.args }}
+        run: bun scripts/post-x.mjs $ARGS

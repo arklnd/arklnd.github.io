@@ -28,356 +28,52 @@ permissions:
   id-token: write
   actions: write
 
+#==== Pipeline: moodiary-import -> pages -> (post-instagram | post-x | notify-indexing), the last three in parallel ====
+#==== Each job lives in its own reusable workflow (.github/workflows/_*.yml); this file only wires them together. ====
 jobs:
-  # Converts Moodiary exports pushed under moodiary/ into posts and pushes them as a bot commit.
-  # Pushes made with GITHUB_TOKEN do not start another run, so build deploys that commit itself.
+  #==== 1. Convert Moodiary exports into posts and push them as a bot commit ====
   moodiary-import:
-    runs-on: ubuntu-latest
     permissions:
       contents: write
-    concurrency:
-      group: moodiary-import
-      cancel-in-progress: false
-    outputs:
-      sha: ${{ steps.commit.outputs.sha }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          filter: blob:none
+    uses: ./.github/workflows/_moodiary-import.yml
 
-      - name: Collect Moodiary files from this push
-        id: collect
-        if: github.event_name == 'push'
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
-             || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            BASE=$(git rev-parse --verify --quiet "$GITHUB_SHA~1" || git hash-object -t tree /dev/null)
-          else
-            BASE="$BEFORE"
-          fi
-          # Added or modified exports only, anywhere below moodiary/ at the repository root
-          git diff -z --name-only --diff-filter=AM "$BASE" "$GITHUB_SHA" -- 'moodiary/*.md' 'moodiary/*.zip' \
-            > "$RUNNER_TEMP/moodiary-files"
-          if [ -s "$RUNNER_TEMP/moodiary-files" ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-            echo "Moodiary files in this push:"
-            tr '\0' '\n' < "$RUNNER_TEMP/moodiary-files"
-          else
-            echo "No Moodiary export in this push."
-          fi
-
-      - name: Setup Bun
-        if: steps.collect.outputs.found == 'true'
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        if: steps.collect.outputs.found == 'true'
-        run: bun install --frozen-lockfile
-
-      - name: Convert Moodiary entries to posts
-        id: convert
-        if: steps.collect.outputs.found == 'true'
-        run: xargs -0 -a "$RUNNER_TEMP/moodiary-files" bun scripts/moodiary-to-posts.mjs
-
-      - name: Commit and push converted posts
-        id: commit
-        if: steps.collect.outputs.found == 'true'
-        env:
-          COUNT: ${{ steps.convert.outputs.count }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for path in src/content/posts public/images/moodiary public/media/moodiary; do
-            if [ -e "$path" ]; then git add -A -- "$path"; fi
-          done
-          if git diff --cached --quiet; then
-            echo "Converted posts are already up to date, nothing to commit."
-            exit 0
-          fi
-          git commit -m "feat: convert Moodiary export to posts" -m "Entries converted: ${COUNT:-unknown}"
-          for attempt in 1 2 3; do
-            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
-              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
-          echo "::error::Could not push the converted posts"
-          exit 1
-
-  build:
+  #==== 2. Build and deploy the site. A failed import must not block deploying the commit that was pushed. ====
+  pages:
     needs: moodiary-import
-    # A failed import must not block deploying the commit that was pushed
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout your repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.moodiary-import.outputs.sha || github.sha }}
+    uses: ./.github/workflows/_pages.yml
+    with:
+      ref: ${{ needs.moodiary-import.outputs.sha }}
+      force_gallery: ${{ inputs.force_gallery == true }}
+    secrets:
+      PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
+      PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
 
-      - name: Delete gallery cache (force mode)
-        if: inputs.force_gallery == true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh cache list -R ${{ github.repository }} --key gallery- --json id --jq '.[].id' \
-            | xargs -r -n1 gh cache delete -R ${{ github.repository }} || echo "No existing cache to delete"
-
-      # Key includes the script hash (output format changes invalidate everything) and
-      # the image hash. On a miss, restore-keys restores the latest cache for the same
-      # script so only new images are processed (the script skips existing outputs).
-      - name: Restore processed gallery cache
-        id: gallery-cache
-        if: inputs.force_gallery != true
-        uses: actions/cache@v6
-        with:
-          path: |
-            public/images/gallery/thumbs
-            public/images/gallery/display
-            public/images/gallery/og
-          key: gallery-${{ hashFiles('scripts/process-gallery.sh', 'public/pwa-512x512.png') }}-${{ hashFiles('public/images/gallery/*.jpg', 'public/images/gallery/*.jpeg', 'public/images/gallery/*.png', 'public/images/gallery/*.webp') }}
-          restore-keys: |
-            gallery-${{ hashFiles('scripts/process-gallery.sh', 'public/pwa-512x512.png') }}-
-
-      - name: Install ImageMagick
-        if: steps.gallery-cache.outputs.cache-hit != 'true'
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
-
-      - name: Process gallery images
-        if: steps.gallery-cache.outputs.cache-hit != 'true'
-        run: bash scripts/process-gallery.sh
-
-      - name: Remove source gallery images from build
-        run: |
-          cd public/images/gallery
-          find . -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' \) -delete
-          echo "Removed source images from deploy output"
-
-      - name: Cache node_modules
-        uses: actions/cache@v6
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('bun.lock') }}
-
-      - name: Install, build, and upload your site
-        uses: withastro/action@v6
-        with:
-          # path: . # The root location of your Astro project inside the repository. (optional)
-          node-version: 22 # The specific version of Node.js to use. (optional)
-          package-manager: bun@latest # The specific version of bun to use. (optional)
-        env:
-          PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
-          PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-
+  #==== 3. After the deploy these three only need `pages`, so they start together and one failing never blocks another ====
   post-instagram:
-    needs: deploy
-    runs-on: ubuntu-latest
-    # Never post the same photo twice concurrently from overlapping runs
-    concurrency:
-      group: post-instagram
-      cancel-in-progress: false
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          filter: blob:none
-
-      - name: Collect newly added gallery photos
-        id: photos
-        env:
-          BEFORE: ${{ github.event.before }}
-          MANUAL: ${{ inputs.instagram_photos }}
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            FILES="$MANUAL"
-          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
-               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            echo "No usable base commit — skipping Instagram posting."
-            FILES=""
-          else
-            # Only top-level source images that were added (not modified) in this push
-            FILES=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- public/images/gallery/ \
-              | grep -E '^public/images/gallery/[^/]+\.(jpe?g|png|webp)$' \
-              | xargs -r -n1 basename || true)
-          fi
-          FILES=$(echo $FILES | xargs)
-          echo "files=$FILES" >> "$GITHUB_OUTPUT"
-          echo "Queued for Instagram: ${FILES:-<none>}"
-
-      - name: Setup Bun
-        if: steps.photos.outputs.files != ''
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        if: steps.photos.outputs.files != ''
-        run: bun install --frozen-lockfile
-
-      - name: Post photos to Instagram
-        if: steps.photos.outputs.files != ''
-        env:
-          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
-          ZERNIO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.ZERNIO_INSTAGRAM_ACCOUNT_ID }}
-          FILES: ${{ steps.photos.outputs.files }}
-        run: bun scripts/post-instagram.mjs $FILES
+    needs: pages
+    uses: ./.github/workflows/_post-instagram.yml
+    with:
+      photos: ${{ inputs.instagram_photos }}
+    secrets:
+      ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+      ZERNIO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.ZERNIO_INSTAGRAM_ACCOUNT_ID }}
 
   post-x:
     #==== Also needs moodiary-import to read the bot commit that carries converted posts ====
-    needs: [moodiary-import, deploy]
+    needs: [moodiary-import, pages]
     #==== A failed or skipped import does not block the deploy, so only the deploy result decides ====
-    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
-    runs-on: ubuntu-latest
-    #==== Never tweet the same article twice concurrently from overlapping runs ====
-    concurrency:
-      group: post-x
-      cancel-in-progress: false
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          #==== The deployed commit: the import bot commit when one was made, otherwise the pushed commit ====
-          ref: ${{ needs.moodiary-import.outputs.sha || github.sha }}
-          fetch-depth: 0
-          filter: blob:none
-
-      - name: Collect newly published philosophy posts
-        id: posts
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          MANUAL: ${{ inputs.x_posts }}
-        run: |
-          ARGS=""
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            ARGS=$(echo $MANUAL | xargs)
-          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
-               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            echo "No usable base commit — skipping X posting."
-          elif git diff --quiet "$BEFORE" HEAD -- src/content/posts/; then
-            echo "No post changes in this push."
-          else
-            #==== Everything since the push base, so the import bot commit is included ====
-            ARGS="--base $BEFORE --head HEAD"
-          fi
-          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
-          echo "Queued for X: ${ARGS:-<none>}"
-
-      - name: Setup Bun
-        if: steps.posts.outputs.args != ''
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        if: steps.posts.outputs.args != ''
-        run: bun install --frozen-lockfile
-
-      - name: Post articles to X
-        if: steps.posts.outputs.args != ''
-        env:
-          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
-          ZERNIO_X_ACCOUNT_ID: ${{ secrets.ZERNIO_X_ACCOUNT_ID }}
-          ARGS: ${{ steps.posts.outputs.args }}
-        run: bun scripts/post-x.mjs $ARGS
+    if: ${{ !cancelled() && needs.pages.result == 'success' }}
+    uses: ./.github/workflows/_post-x.yml
+    with:
+      ref: ${{ needs.moodiary-import.outputs.sha }}
+      posts: ${{ inputs.x_posts }}
+    secrets:
+      ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+      ZERNIO_X_ACCOUNT_ID: ${{ secrets.ZERNIO_X_ACCOUNT_ID }}
 
   notify-indexing:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-
-      - name: Collect changed post URLs
-        id: urls
-        run: |
-          BASE_URL="https://arijitk.in"
-
-          # On manual dispatch submit all posts; on push only new/modified ones
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            FILES=$(find src/content/posts -name '*.md' -type f)
-          else
-            PARENT=$(git rev-parse --verify HEAD~1 2>/dev/null || echo "")
-            if [ -n "$PARENT" ]; then
-              FILES=$(git diff --name-only --diff-filter=AM "$PARENT" HEAD -- src/content/posts/ || true)
-            else
-              FILES=$(find src/content/posts -name '*.md' -type f)
-            fi
-          fi
-
-          URLS=""
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            slug=$(basename "$file" .md)
-            URLS="$URLS $BASE_URL/posts/$slug/"
-          done <<< "$FILES"
-
-          URLS=$(echo $URLS | xargs)
-          echo "urls=$URLS" >> $GITHUB_OUTPUT
-          echo "Queued for indexing: $URLS"
-
-      - name: Submit URLs to Google Indexing API
-        if: steps.urls.outputs.urls != ''
-        env:
-          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_INDEXING_SA_KEY }}
-          URLS: ${{ steps.urls.outputs.urls }}
-        run: |
-          pip install google-auth --quiet
-          python3 - << 'PYEOF'
-          import json, os, sys, urllib.request
-          import google.auth.transport.requests
-          import google.oauth2.service_account
-
-          sa_key_str = os.environ.get("GOOGLE_SA_KEY", "").strip()
-          if not sa_key_str:
-              print("GOOGLE_INDEXING_SA_KEY secret not configured — skipping indexing.")
-              sys.exit(0)
-
-          sa_key = json.loads(sa_key_str)
-          credentials = google.oauth2.service_account.Credentials.from_service_account_info(
-              sa_key,
-              scopes=["https://www.googleapis.com/auth/indexing"],
-          )
-
-          auth_req = google.auth.transport.requests.Request()
-          credentials.refresh(auth_req)
-
-          urls = os.environ["URLS"].split()
-          errors = []
-
-          for url in urls:
-              data = json.dumps({"url": url, "type": "URL_UPDATED"}).encode()
-              req = urllib.request.Request(
-                  "https://indexing.googleapis.com/v3/urlNotifications:publish",
-                  data=data,
-                  headers={
-                      "Content-Type": "application/json",
-                      "Authorization": f"Bearer {credentials.token}",
-                  },
-                  method="POST",
-              )
-              try:
-                  with urllib.request.urlopen(req) as resp:
-                      print(f"OK  {url}")
-              except urllib.error.HTTPError as e:
-                  body = e.read().decode()
-                  print(f"ERR {url} -> HTTP {e.code}: {body}", file=sys.stderr)
-                  errors.append(url)
-
-          if errors:
-              sys.exit(1)
-          PYEOF
+    needs: pages
+    uses: ./.github/workflows/_notify-indexing.yml
+    secrets:
+      GOOGLE_INDEXING_SA_KEY: ${{ secrets.GOOGLE_INDEXING_SA_KEY }}

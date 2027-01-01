@@ -1,7 +1,7 @@
 # Moodiary import
 
 Push a Moodiary Markdown export to `moodiary/` at the repository root and the deploy workflow turns it
-into posts. The `moodiary-import` job in `.github/workflows/deploy.yml` runs first, converts only the
+into posts. The `moodiary-import` job in `.github/workflows/deploy.yml` (defined in `_moodiary-import.yml`) runs first, converts only the
 files added or modified in that push, commits the result as `github-actions[bot]` and hands that commit
 to the build, so one run deploys the converted posts.
 

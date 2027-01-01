@@ -8,15 +8,13 @@
 //==== Run after the site is deployed so the tweeted link and its preview card resolve. ====
 
 import Zernio, { ZernioV2Error, ZernioV2JobError } from '@zernio/node';
-import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { POSTS_DIR, SITE_URL, frontmatter, isPublished, postId } from './lib/post-url.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const POSTS_DIR = 'src/content/posts';
-const SITE_URL = 'https://arijitk.in';
 const X_CATEGORIES = ['philosophy'];
 const MAX_TWEET = 280;
 const LINK_WEIGHT = 23;
@@ -49,28 +47,6 @@ function gitShow(rev, file) {
   } catch {
     return null;
   }
-}
-
-const frontmatter = (text) => parseFrontmatter(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')).frontmatter;
-
-//==== A post without `draft: true` is live on the site ====
-const isPublished = (fm) => fm.draft !== true;
-
-//==== Mirrors postId in src/content.config.ts so the tweeted URL is the page's real URL ====
-function postId(file, fm) {
-  if (typeof fm.slug === 'string' && fm.slug) return fm.slug;
-  return path.posix
-    .relative(POSTS_DIR, file)
-    .replace(/\.[^./\\]+$/, '')
-    .split(/[\\/]/)
-    .map((segment) =>
-      segment
-        .replace(/^\d+__/, '')
-        .toLowerCase()
-        .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
-        .replace(/ /g, '-'),
-    )
-    .join('/');
 }
 
 function toPost(file, fm) {

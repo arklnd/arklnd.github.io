@@ -1,0 +1,108 @@
+name: Notify Google indexing (reusable)
+
+#==== Called by deploy.yml after the site is deployed. Submits changed post URLs to the Google Indexing API. ====
+on:
+  workflow_call:
+    secrets:
+      GOOGLE_INDEXING_SA_KEY:
+        required: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Collect changed post files
+        id: files
+        run: |
+          #==== On manual dispatch submit all posts; on push only new/modified ones ====
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FILES=$(find src/content/posts -name '*.md' -type f)
+          else
+            PARENT=$(git rev-parse --verify HEAD~1 2>/dev/null || echo "")
+            if [ -n "$PARENT" ]; then
+              FILES=$(git diff --name-only --diff-filter=AM "$PARENT" HEAD -- src/content/posts/ || true)
+            else
+              FILES=$(find src/content/posts -name '*.md' -type f)
+            fi
+          fi
+
+          printf '%s\n' "$FILES" | sed '/^$/d' > "$RUNNER_TEMP/post-files"
+          if [ -s "$RUNNER_TEMP/post-files" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No post changes to index."
+          fi
+
+      - name: Setup Bun
+        if: steps.files.outputs.found == 'true'
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: steps.files.outputs.found == 'true'
+        run: bun install --frozen-lockfile
+
+      #==== The site's real URL drops the NNN__ file prefix and honours a slug override, so it is derived by the same code post-x uses ====
+      - name: Build post URLs
+        id: urls
+        if: steps.files.outputs.found == 'true'
+        run: |
+          URLS=$(bun scripts/post-urls.mjs < "$RUNNER_TEMP/post-files" | xargs)
+          echo "urls=$URLS" >> "$GITHUB_OUTPUT"
+          echo "Queued for indexing: ${URLS:-<none>}"
+
+      - name: Submit URLs to Google Indexing API
+        if: steps.urls.outputs.urls != ''
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_INDEXING_SA_KEY }}
+          URLS: ${{ steps.urls.outputs.urls }}
+        run: |
+          pip install google-auth --quiet
+          python3 - << 'PYEOF'
+          import json, os, sys, urllib.request
+          import google.auth.transport.requests
+          import google.oauth2.service_account
+
+          sa_key_str = os.environ.get("GOOGLE_SA_KEY", "").strip()
+          if not sa_key_str:
+              print("GOOGLE_INDEXING_SA_KEY secret not configured — skipping indexing.")
+              sys.exit(0)
+
+          sa_key = json.loads(sa_key_str)
+          credentials = google.oauth2.service_account.Credentials.from_service_account_info(
+              sa_key,
+              scopes=["https://www.googleapis.com/auth/indexing"],
+          )
+
+          auth_req = google.auth.transport.requests.Request()
+          credentials.refresh(auth_req)
+
+          urls = os.environ["URLS"].split()
+          errors = []
+
+          for url in urls:
+              data = json.dumps({"url": url, "type": "URL_UPDATED"}).encode()
+              req = urllib.request.Request(
+                  "https://indexing.googleapis.com/v3/urlNotifications:publish",
+                  data=data,
+                  headers={
+                      "Content-Type": "application/json",
+                      "Authorization": f"Bearer {credentials.token}",
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(req) as resp:
+                      print(f"OK  {url}")
+              except urllib.error.HTTPError as e:
+                  body = e.read().decode()
+                  print(f"ERR {url} -> HTTP {e.code}: {body}", file=sys.stderr)
+                  errors.append(url)
+
+          if errors:
+              sys.exit(1)
+          PYEOF

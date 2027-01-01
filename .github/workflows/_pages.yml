@@ -1,0 +1,92 @@
+name: Build and deploy site (reusable)
+
+#==== Called by deploy.yml. Builds the Astro site at the given commit and deploys it to GitHub Pages. ====
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to build: the Moodiary bot commit when there is one, otherwise the pushed commit"
+        type: string
+        default: ""
+      force_gallery:
+        description: "Force gallery image reprocessing"
+        type: boolean
+        default: false
+    secrets:
+      PUBLIC_SUPABASE_URL:
+        required: false
+      PUBLIC_SUPABASE_ANON_KEY:
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Delete gallery cache (force mode)
+        if: inputs.force_gallery == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list -R ${{ github.repository }} --key gallery- --json id --jq '.[].id' \
+            | xargs -r -n1 gh cache delete -R ${{ github.repository }} || echo "No existing cache to delete"
+
+      #==== Key includes the script hash (output format changes invalidate everything) and the image hash. ====
+      #==== On a miss, restore-keys restores the latest cache for the same script so only new images are processed. ====
+      - name: Restore processed gallery cache
+        id: gallery-cache
+        if: inputs.force_gallery != true
+        uses: actions/cache@v6
+        with:
+          path: |
+            public/images/gallery/thumbs
+            public/images/gallery/display
+            public/images/gallery/og
+          key: gallery-${{ hashFiles('scripts/process-gallery.sh', 'public/pwa-512x512.png') }}-${{ hashFiles('public/images/gallery/*.jpg', 'public/images/gallery/*.jpeg', 'public/images/gallery/*.png', 'public/images/gallery/*.webp') }}
+          restore-keys: |
+            gallery-${{ hashFiles('scripts/process-gallery.sh', 'public/pwa-512x512.png') }}-
+
+      - name: Install ImageMagick
+        if: steps.gallery-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Process gallery images
+        if: steps.gallery-cache.outputs.cache-hit != 'true'
+        run: bash scripts/process-gallery.sh
+
+      - name: Remove source gallery images from build
+        run: |
+          cd public/images/gallery
+          find . -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' \) -delete
+          echo "Removed source images from deploy output"
+
+      - name: Cache node_modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ hashFiles('bun.lock') }}
+
+      - name: Install, build, and upload your site
+        uses: withastro/action@v6
+        with:
+          #==== path: . The root location of your Astro project inside the repository. (optional) ====
+          node-version: 22 #==== The specific version of Node.js to use. (optional) ====
+          package-manager: bun@latest #==== The specific version of bun to use. (optional) ====
+        env:
+          PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
