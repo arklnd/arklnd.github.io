@@ -1,6 +1,6 @@
 name: Post articles to X (reusable)
 
-#==== Called by deploy.yml after the site is deployed. Tweets philosophy articles that went live in this push. ====
+#==== Called by deploy.yml after the site is deployed. Tweets philosophy and engineering articles that went live in this push. ====
 on:
   workflow_call:
     inputs:
@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Collect newly published philosophy posts
+      - name: Collect newly published posts
         id: posts
         env:
           EVENT: ${{ github.event_name }}

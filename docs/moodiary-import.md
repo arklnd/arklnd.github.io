@@ -66,12 +66,13 @@ front matter has no `id`.
 - A failed import does not block the deploy; `build` runs either way.
 - The indexing notification only looks at the commit you pushed, so converted posts are not submitted by
   the run that created them. Editing a post in a later commit, for example setting `draft: false`, is.
-- X posting (`post-x` job, `scripts/post-x.mjs`) tweets a `philosophy` post once, when it first goes live: a new
+- X posting (`post-x` job, `scripts/post-x.mjs`) tweets a `philosophy` or `engineering` post once, when it first goes live: a new
   file without `draft: true`, or a draft that loses `draft: true`. Imports start as drafts, so the bot commit
   tweets nothing; removing `draft: true` in a later commit does. An entry exported with `draft: false` is
   tweeted by the run that imported it, because the job reads the bot commit too.
-- Imports default to `philosophy`, so publishing any imported entry tweets it. Set `category` to another site
-  category in the export's front matter if an entry should not be shared.
+- Imports default to `philosophy`, so publishing any imported entry tweets it. `travel` is the only site category
+  that is not tweeted, so an entry that should stay unshared needs `category: travel` in the export's front matter
+  or to stay a draft. The list lives in `X_CATEGORIES` in `scripts/post-x.mjs`.
 - The tweet links to the post's URL at the moment it goes live. Set the final file name before removing
   `draft: true`: renaming a live post later is not tweeted again, but it breaks the link that was tweeted.
 - The raw export stays in `moodiary/` and in git history, including `mood`, `weather` and `position`.

@@ -1,4 +1,4 @@
-//==== Posts newly published philosophy articles to X through Zernio ====
+//==== Posts newly published philosophy and engineering articles to X through Zernio ====
 
 //==== Usage: bun scripts/post-x.mjs --base <sha> --head <sha>   every article that went live between the two commits ====
 //====        bun scripts/post-x.mjs <slug|file> ...              the named articles, without the new-article check ====
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { POSTS_DIR, SITE_URL, frontmatter, isPublished, postId } from './lib/post-url.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const X_CATEGORIES = ['philosophy'];
+const X_CATEGORIES = ['philosophy', 'engineering'];
 const MAX_TWEET = 280;
 const LINK_WEIGHT = 23;
 const MAX_HASHTAGS = 2;
@@ -205,7 +205,7 @@ if (names.length) {
 posts.sort((a, b) => a.date - b.date || a.file.localeCompare(b.file));
 
 if (posts.length === 0 && failures.length === 0) {
-  console.log('No newly published philosophy posts to share.');
+  console.log('No newly published posts to share.');
   process.exit(0);
 }
 
