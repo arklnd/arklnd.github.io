@@ -1,6 +1,6 @@
 name: Build and deploy site (reusable)
 
-#==== Called by deploy.yml. Builds the Astro site at the given commit and deploys it to GitHub Pages. ====
+#==== Called by deploy.yml. Refreshes humans.txt, llms.txt and llms-full.txt, builds the Astro site at the given commit and deploys it to GitHub Pages. ====
 on:
   workflow_call:
     inputs:
@@ -69,6 +69,17 @@ jobs:
         with:
           path: node_modules
           key: node-modules-${{ hashFiles('bun.lock') }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      #==== Rewrites public/humans.txt, llms.txt and llms-full.txt from the posts, albums and projects at this commit. ====
+      #==== It runs before the build so the files are copied into the deployed site; nothing is committed back. ====
+      - name: Update humans.txt, llms.txt and llms-full.txt
+        run: bun scripts/generate-site-metadata.mjs
 
       - name: Install, build, and upload your site
         uses: withastro/action@v6

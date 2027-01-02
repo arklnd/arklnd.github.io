@@ -37,7 +37,7 @@ jobs:
       contents: write
     uses: ./.github/workflows/_moodiary-import.yml
 
-  #==== 2. Build and deploy the site. A failed import must not block deploying the commit that was pushed. ====
+  #==== 2. Refresh humans.txt, llms.txt and llms-full.txt, then build and deploy the site. A failed import must not block deploying the commit that was pushed. ====
   pages:
     needs: moodiary-import
     if: ${{ !cancelled() }}

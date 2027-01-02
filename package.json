@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "generate:meta": "bun scripts/generate-site-metadata.mjs",
     "deploy:iis": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-iis.ps1"
   },
   "dependencies": {

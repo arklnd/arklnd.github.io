@@ -7,10 +7,10 @@ LinkedIn: https://linkedin.com/in/a1kundu
 Location: India
 
 /* SITE */
-Last update: 2026-06-02
+Last update: 2027-01-02
 Language: English
 Standards: HTML5, CSS3, JavaScript
-Framework: Astro 6.4
+Framework: Astro 7.4
 Hosting: GitHub Pages
 Domain: arijitk.in
 

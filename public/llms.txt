@@ -24,70 +24,61 @@
 ### Engineering
 
 - [Trunk-Based Development vs Feature-Based Development](https://arijitk.in/posts/trunk-feature-based-development/): A comprehensive comparison of TBD and GitFlow covering workflows, release mechanisms, conflict management, and framework upgrade strategies.
-- [DaFitDesktop — Reverse-Engineering BLE Smart Bands](https://arijitk.in/posts/dafit-desktop-reverse-engineering-ble-smart-bands/): A deep dive into building a C++20 command-line tool that connects to Da Fit / MOYOUNG smart bands over Bluetooth LE, decodes the proprietary GATT protocol, and renders a health dashboard with ANSI art.
-- [Git Merge vs Fast-Forward vs Rebase — A Visual Guide](https://arijitk.in/posts/git-merge-rebase-strategies/): A deep dive into Git's merge strategies with ASCII graphs, pros and cons, and guidance on when to use each.
-- [DesktopClockWidget — A Frameless WPF Clock for Windows](https://arijitk.in/posts/desktop-clock-widget-wpf-dotnet/): Building a feature-rich desktop clock widget with WPF and .NET 10: analog + digital faces, full color customization, alarm, stopwatch, countdown timer.
-- [TOTP From Scratch — How Your 2FA Code Actually Works](https://arijitk.in/posts/totp-how-two-factor-auth-works/): A deep dive into RFC 6238 TOTP: the math behind the 6-digit code, how HMAC-SHA1 produces it, and a complete Python implementation.
-- [Trunk-Based Development with Release Branches](https://arijitk.in/posts/tbd-release-branch-strategy/): Deep-dive into TBD + Release Branch — the hybrid Git branching model combining trunk-based speed with release-grade stability.
-- [TOTP as Primary Auth — System Design Case Study](https://arijitk.in/posts/totp-as-primary-auth-system-design/): Using TOTP as the sole authentication mechanism for a short-lived internal tool: system design trade-offs and pragmatic architecture.
-- [Synapse — A Mobile-First AI Agent with MCP Support](https://arijitk.in/posts/synapse-mobile-ai-agent-mcp-client/): How an office seat-booking frustration led to an LLM-provider-agnostic Android AI agent that connects to arbitrary MCP servers, runs code, searches the web, and delegates to sub-agents.
-- [Building a 360° Panorama Viewer with Three.js — Geometry, Rendering & Device Motion](https://arijitk.in/posts/panorama-viewer-webgl-geometry-and-motion/): The geometry, projection math, and gyroscope-driven motion mode behind a WebGL panorama viewer built as an Astro component.
-- [360° Panorama Viewer — Part 2: The Code, Line by Line](https://arijitk.in/posts/panorama-viewer-code-walkthrough/): A code-focused walkthrough of the PanoramaViewer component: WebGL setup, event wiring, quaternion gyro tracking, synchronization guards, and failure recovery.
-- [GitVersion — Automated Semantic Versioning from Your Git History](https://arijitk.in/posts/gitversion-automated-semantic-versioning/): What GitVersion is, how it derives version numbers from your Git graph, and an honest look at where it shines and where it gets in the way.
-- [How I Opened and Cleaned My Portronics Bubble 2 Keyboard](https://arijitk.in/posts/portronics-bubble-2-keyboard-cleaning-teardown/): A teardown note for opening a Portronics Bubble 2 keyboard without breaking the cabinet, with screw positions and circuit photos.
-- [Latest AI Terms You Need to Know in 2026](https://arijitk.in/posts/latest-ai-terms-you-need-to-know-in-2026/): A curated YouTube playlist and chronological AI/LLM evolution timeline, from the Transformer paper to Agentic AI and Agent Skills.
-- [Your Resume Has 15 Seconds — Here's How Not to Waste Them](https://arijitk.in/posts/resume-writing-tips-for-software-engineers/): Common resume mistakes software engineers make and practical tips to fix them.
-- [cGit — A Terminal Git Client in Rust That Draws Its Own Commit Graph](https://arijitk.in/posts/cgit-a-terminal-git-client-in-rust/): A tour of cGit, a Ratatui-based terminal Git client with a from-scratch commit graph, a port of VS Code's diff algorithm, conflict-safe staging, and a GitHub tab built on gh.
+- [DaFitDesktop — Reverse-Engineering BLE Smart Bands from a Windows Terminal](https://arijitk.in/posts/dafit-desktop-reverse-engineering-ble-smart-bands/): A deep dive into building a C++20 command-line tool that connects to Da Fit / MOYOUNG smart bands over Bluetooth LE, decodes the proprietary GATT protocol, and renders a health dashboard with ANSI art — all without the official app.
+- [Git Merge vs Fast-Forward vs Rebase — A Visual Guide](https://arijitk.in/posts/git-merge-rebase-strategies/): A deep dive into Git's merge strategies — merge commits, fast-forward merges, and rebases — with ASCII graphs, pros and cons, and guidance on when to use each.
+- [DesktopClockWidget — A Frameless, Always-On-Top WPF Clock for Windows](https://arijitk.in/posts/desktop-clock-widget-wpf-dotnet/): A walkthrough of building a feature-rich desktop clock widget with WPF and .NET 10: analog + digital faces, full color customization, alarm, stopwatch, countdown timer, and zero taskbar footprint — all in pure vector graphics.
+- [TOTP From Scratch — How Your 2FA Code Actually Works](https://arijitk.in/posts/totp-how-two-factor-auth-works/): A deep dive into RFC 6238 Time-based One-Time Passwords: the math behind the 6-digit code, how HMAC-SHA1 produces it, and a complete Python implementation built without any TOTP library.
+- [Trunk-Based Development with Release Branches](https://arijitk.in/posts/tbd-release-branch-strategy/): A deep-dive into TBD + Release Branch — the hybrid Git branching model that combines trunk-based speed with release-grade stability. Covers workflows, release mechanics, hotfixes, conflict strategies, and Q&A.
+- [TOTP as Primary Auth — Designing a Disposable Office Booking System in a Hurry](https://arijitk.in/posts/totp-as-primary-auth-system-design/): A system design case study on using TOTP as the sole authentication mechanism for a short-lived internal tool: why identity providers were overkill, why unauthorized reads don't matter when the data is meant to be broadcast, and why sometimes the best architecture is the one you can ship this week.
+- [Synapse — A Mobile-First AI Agent with MCP Support](https://arijitk.in/posts/synapse-mobile-ai-agent-mcp-client/): How a simple office seat-booking frustration led to building an LLM-provider-agnostic AI agent for Android that connects to arbitrary MCP servers, runs code, searches the web, manages files, and delegates to sub-agents.
+- [360° Panorama Viewer — Part 2: The Code, Line by Line](https://arijitk.in/posts/panorama-viewer-code-walkthrough/): A code-focused walkthrough of the PanoramaViewer Astro component — WebGL setup, geometry construction, event wiring, quaternion gyro tracking, synchronization guards, and failure recovery patterns.
+- [Building a 360° Panorama Viewer with Three.js — Geometry, Rendering & Device Motion](https://arijitk.in/posts/panorama-viewer-webgl-geometry-and-motion/): A deep dive into the geometry, projection math, and gyroscope-driven motion mode behind a WebGL panorama viewer built as an Astro component using Three.js.
+- [GitVersion — Automated Semantic Versioning from Your Git History](https://arijitk.in/posts/gitversion-automated-semantic-versioning/): A deep dive into GitVersion: what it is, how it derives version numbers from your Git graph, and an honest look at where it shines and where it gets in the way.
+- [How I Opened and Cleaned My Portronics Bubble 2 Keyboard](https://arijitk.in/posts/portronics-bubble-2-keyboard-cleaning-teardown/): A small teardown note for opening a Portronics Bubble 2 keyboard without breaking the cabinet, with screw positions and circuit photos.
+- [Latest AI Terms You Need to Know in 2026](https://arijitk.in/posts/latest-ai-terms-you-need-to-know-in-2026/): A curated YouTube playlist + chronological AI/LLM evolution timeline — from the Transformer paper to Agentic AI and Agent Skills — with a deep-dive curriculum on how MCP tool calls consume your context window.
+- [Your Resume Has 15 Seconds — Here's How Not to Waste Them](https://arijitk.in/posts/resume-writing-tips-for-software-engineers/): Common resume mistakes software engineers make and practical tips to fix them — based on two real conversations that pushed me to write this.
+- [cGit — A Terminal Git Client in Rust That Draws Its Own Commit Graph](https://arijitk.in/posts/cgit-a-terminal-git-client-in-rust/): A tour of cGit, a Ratatui-based terminal Git client: a commit graph computed from scratch, a port of VS Code's diff algorithm, conflict-safe staging, a GitHub tab built on gh, and a self-updating release pipeline.
 
 ### Travel
 
-- [North-East India Travel Plan — 2026](https://arijitk.in/posts/north-east-india-travel-plan-2026/): A bike trip from Kolkata through Assam, Meghalaya, and Arunachal Pradesh on a Royal Enfield Scram 440, covering Shillong, Cherrapunji, Dawki, Sela Pass, Tawang, Kaziranga, Majuli, and Anini.
+- [North-East India Travel Plan — 2026](https://arijitk.in/posts/north-east-india-travel-plan-2026/): A bike trip from Kolkata through Assam, Meghalaya, and Arunachal Pradesh on a Royal Enfield Scram 440. Covers Shillong, Cherrapunji, Dawki, Sela Pass, Tawang, Kaziranga, Majuli, and Anini — with a work-from-home stretch in Meghalaya.
 
 ### Philosophy
 
-- [Beyond the Bite](https://arijitk.in/posts/beyond-the-bite/): A chocolate, a little effort, and a cycle of craving that keeps asking for more — a thought experiment on enjoying something without raising the bar.
-- [You are both Ram and Hanuman, the master and the devotee within yourself](https://arijitk.in/posts/you-are-both-ram-and-hanuman-the-master-and-the-devotee-within-yourself/): How the prefrontal cortex (Ram) and the amygdala's monkey mind (Hanuman) mirror the master and the devotee within us.
-- [Beyond Success](https://arijitk.in/posts/beyond-success/): Meeting an old friend and mentor, and why talent and capability are not enough without empathy, including empathy for oneself.
-- [A late night coffee ☕ @ 1am 🌙](https://arijitk.in/posts/a-late-night-coffee-at-1am/): A short personal note on switching from tea to coffee and discovering homemade instant espresso.
-- [The greatest lie](https://arijitk.in/posts/the_greatest_lie/): Humans are not the greatest beings on Earth, just animals searching for the meaning of life, and many animals have more love and empathy than we do.
+- [Beyond the Bite](https://arijitk.in/posts/beyond-the-bite/): A chocolate, a little effort, and a cycle of craving that keeps asking for more. A thought experiment on how to enjoy something without letting it raise the bar.
+- [You are both ram and hanuman the master and the devotee within yourself](https://arijitk.in/posts/you-are-both-ram-and-hanuman-the-master-and-the-devotee-within-yourself/): Hanuman always bowed to Ram — a reflection on how the prefrontal cortex (Ram) and the amygdala's monkey mind (Hanuman) mirror the master and the devotee within us, and why the Hanuman Chalisa makes us feel fearless.
+- [Beyond Success](https://arijitk.in/posts/beyond-success/): Meeting an old friend and mentor after years, I finally understood why his talent never quite became the life it promised. The missing piece was empathy, including empathy for himself.
+- [A late night coffee ☕ @ 1am 🌙](https://arijitk.in/posts/a-late-night-coffee-at-1am/): Lately, I have been falling for coffee ☕💛. It began as a soft, milky latte 🥛, and has since settled into something bolder: a homemade instant espresso, if I may call it that ✨.
+- [The greatest lie](https://arijitk.in/posts/the_greatest_lie/): The greatest lie we have been taught since childhood is that "humans are the greatest beings on Earth, or maybe in the cosmos until we find more intellectual…
 
 ## Topics Covered
 
-- Software Engineering: system design, architecture patterns, authentication, security
-- Git & DevOps: merge strategies, trunk-based development, GitFlow, release management, semantic versioning, CI/CD
-- .NET & C#: WPF desktop apps, .NET 10, vector graphics
-- C++ & Systems: BLE Bluetooth, reverse engineering, GATT protocol, IoT
-- Rust & Terminal Apps: Ratatui TUI, commit graph rendering, diff algorithms
-- AI & Agents: MCP (Model Context Protocol), LLM agents, tool calling, AI glossary
-- Web & Graphics: WebGL, Three.js, 360° panoramas, quaternions, Astro
-- Python: cryptography, TOTP implementation, HMAC-SHA1
-- Security: two-factor authentication, TOTP, RFC 6238, one-time passwords
-- Career: resume writing for software engineers
-- Travel: bike trips across Bengal and the North-East, route planning, photo albums
-- Philosophy: habits, empathy, mindfulness, psychology
+- Engineering: git, devops, branching, ci-cd, ai, astro, device-orientation, dotnet, gitflow, llm, mcp, panorama
+- Travel: 2026, arunachal, assam, bike, meghalaya, north-east, plan, tawang, travel
+- Philosophy: philosophy, empathy, mindfulness, animals, coffee, desire, dopamine, friendship, habits, hanuman, hanuman-chalisa, humanity
 
 ## Projects
 
-- [DaFitDesktop](https://github.com/arklnd/DaFitDesktop): C++20 BLE smart band CLI tool for Windows
-- [DesktopClockWidget](https://github.com/arklnd/DesktopClockWidget): Frameless WPF clock widget for Windows
-- [Synapse](https://github.com/a1kundu/Synapse): LLM-provider-agnostic AI agent for Android with full MCP support, web search, Lua scripting, SSH, memory, and multi-agent delegation
-- [cGit](https://github.com/arklnd/cGit): Terminal Git client built with Rust and Ratatui, with a computed commit graph, VS Code-style diffs, hunk staging, and a conflict resolver
+- [DaFitDesktop](https://github.com/arklnd/DaFitDesktop): C++20 command-line tool that connects to Da Fit / MOYOUNG smart bands over Bluetooth LE and renders a health dashboard with ANSI art.
+- [DesktopClockWidget](https://github.com/arklnd/DesktopClockWidget): Frameless, always-on-top WPF clock for Windows with analog + digital faces, alarm, stopwatch, and countdown timer.
+- [Synapse](https://github.com/a1kundu/Synapse): LLM-provider-agnostic AI agent for Android with full MCP support, built-in web search, Lua scripting, SSH, memory, and multi-agent delegation.
+- [cGit](https://github.com/arklnd/cGit): Terminal Git client in the spirit of GitHub Desktop and Sourcetree, built with Ratatui: computed commit graph, VS Code-style diffs, hunk staging, conflict resolver and a GitHub tab.
 
 ## Photo Albums
 
 - [Photo Albums](https://arijitk.in/photo-albums/): Curated albums from bike rides and trips
 - [Photo Gallery](https://arijitk.in/photo-gallery/): Every photo with captions, places, and 360° photospheres
-- [Arunachal Pradesh](https://arijitk.in/photo-albums/arunachal-pradesh/): Tawang district — Chuna Valley, Gongkar La, and the road to Mago (2026-12)
-- [Biharinath](https://arijitk.in/photo-albums/biharinath/): Dusk at the foot of Bankura's tallest hill (2026-11)
-- [Paharpur](https://arijitk.in/photo-albums/paharpur/): Rocky cliffs, a winding river, and dry hills in Purulia (2026-06)
-- [Dwarakeswar River](https://arijitk.in/photo-albums/dwarakeswar-river/): The river at Chandidas Setu, Chhatna, with a Bengali poem (2026-06)
-- [Futiyari Dam](https://arijitk.in/photo-albums/futiyari-dam/): The Futiyari Dam reservoir and its surroundings in Purulia (2026-05)
-- [RDB Primarc Techno Park](https://arijitk.in/photo-albums/rdb-primarc-techno-park/): Indoor and outdoor shots at an office park in Kolkata (2026-01)
-- [Kolakham](https://arijitk.in/photo-albums/kolakham/): A village on the edge of Neora Valley National Park, Kalimpong (2025-12)
-- [Rishop](https://arijitk.in/photo-albums/rishop/): A Lepcha hamlet with Kanchenjunga sunrise views, Kalimpong (2025-12)
-- [Kalimpong Tour](https://arijitk.in/photo-albums/kalimpong-tour/): A December circuit through Kolakham and Rishop (2025-12)
-- [Village Life](https://arijitk.in/photo-albums/village-life/): Everyday rural life in West Bengal (2025-09)
-- [Way to Sikkim](https://arijitk.in/photo-albums/way-to-sikkim/): Scenes from the road to Lachen, Sikkim (2025-03)
+- [Arunachal Pradesh](https://arijitk.in/photo-albums/arunachal-pradesh/): Photos and 360° photospheres from Tawang district — Chuna Valley, Gongkar La, and the road to Mago. (2026-12)
+- [Biharinath](https://arijitk.in/photo-albums/biharinath/): Dusk at the foot of Biharinath, Bankura's tallest hill — forested slopes, a fading sky, and the Scram 440 parked by the road. (2026-11)
+- [Paharpur](https://arijitk.in/photo-albums/paharpur/): Rocky cliffs, a winding river, and dry hills — a June afternoon at Paharpur. (2026-06)
+- [Dwarakeswar River](https://arijitk.in/photo-albums/dwarakeswar-river/): আমাদের ছোটো নদী চলে বাঁকে বাঁকে বৈশাখ মাসে তার হাঁটু জল থাকে। পার হয়ে যায় গোরু, পার হয় গাড়ি, দুই ধার উঁচু তার, ঢালু তার পাড়ি। চিক্ চিক্ করে বালি, কোথা নাই কাদা, একধারে কাশবন ফুলে ফুলে সাদা। কিচিমিচি করে সেথা শালিকের ঝাঁক, রাতে ওঠে থেকে… (2026-06)
+- [Futiyari Dam](https://arijitk.in/photo-albums/futiyari-dam/): The Futiyari Dam reservoir and its surroundings. (2026-05)
+- [RDB Primarc Techno Park](https://arijitk.in/photo-albums/rdb-primarc-techno-park/): Indoor and outdoor shots at RDB Primarc Techno Park, Kolkata. (2026-01)
+- [Kolakham](https://arijitk.in/photo-albums/kolakham/): A tranquil village on the edge of Neora Valley National Park at 6,500 ft — dense tropical forests, misty dawns, and distant views of Kanchenjunga. (2025-12)
+- [Rishop](https://arijitk.in/photo-albums/rishop/): A quiet Lepcha hamlet at ~8,500 ft amid forests of pine, birch, and fir — panoramic sunrise views of snow-capped Kanchenjunga and the eastern Himalayan range. (2025-12)
+- [Kalimpong Tour](https://arijitk.in/photo-albums/kalimpong-tour/): Forest dawns at Kolakham (6,500 ft) and panoramic Kanchenjunga views at Rishop (8,500 ft) — a December circuit through the offbeat hills of Kalimpong district. (2025-12)
+- [Village Life](https://arijitk.in/photo-albums/village-life/): Slices of everyday rural life — fields, paths, and quiet afternoons. (2025-09)
+- [Way to Sikkim](https://arijitk.in/photo-albums/way-to-sikkim/): Scenes from the road to Sikkim. (2025-03)
 
 ## Additional Resources
 
