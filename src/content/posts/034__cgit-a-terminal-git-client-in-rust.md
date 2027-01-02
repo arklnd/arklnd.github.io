@@ -40,15 +40,6 @@ It needs `git` on your `PATH`, and nothing else. The GitHub tab additionally nee
 | **Release download** (Linux and Windows, x86_64) | unpack the archive from the [Releases](https://github.com/arklnd/cGit/releases) page anywhere on your `PATH` | `cGit --update` |
 | **cargo** | `cargo binstall cGit` (downloads the release build) or `cargo install cGit` (compiles it) | run the same command again |
 
-The current version is **0.0.7**, and the whole thing was written in a burst. The repository has 35 commits over four days of activity in December 2026:
-
-| Day | Commits | What landed |
-|---|---|---|
-| 11 Dec | 16 | the first Ratatui skeleton at 01:09, then history, stashes, settings, full-file diffs, conflict-safe staging, a release pipeline, the commit graph, syntax highlighting and resizable panes |
-| 16 Dec | 6 | a new diff style, more diff settings, the VS Code-like diff, version 0.0.5 |
-| 17 Dec | 6 | the GitHub tab, the self-updater, the Actions graph, version 0.0.6 |
-| 18 Dec | 7 | pre-releases on crates.io, Windows settings fix, "diff to editor", multi-hash search |
-
 ---
 
 ## 2. Why I Built cGit
